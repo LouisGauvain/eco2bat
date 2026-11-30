@@ -29,3 +29,6 @@ next-env.d.ts
 
 bdd.gz
 sql.gz
+
+# Facturation (privé)
+plan-facturation.md
