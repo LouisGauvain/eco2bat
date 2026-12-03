@@ -6,6 +6,7 @@ import { AddButton, Field, ItemControls, TextField, moved, removed, replaced } f
 import { Toast } from './Toast';
 import { companySchema, type Company } from '@/content/schema';
 import { defaultCompany, getCompany, saveCompany } from '@/lib/content-store';
+import { getLeadEmail, leadEmailSchema, saveLeadEmail } from '@/lib/settings';
 
 /**
  * Informations d'entreprise (NAP : nom, adresse, téléphone).
@@ -20,14 +21,16 @@ type Status = 'loading' | 'idle' | 'saving' | 'error' | 'success';
 
 export function CompanyForm() {
   const [draft, setDraft] = useState<Company>(defaultCompany);
+  const [leadEmail, setLeadEmail] = useState('');
   const [status, setStatus] = useState<Status>('loading');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     let active = true;
-    getCompany().then((company) => {
+    Promise.all([getCompany(), getLeadEmail().catch(() => '')]).then(([company, inbox]) => {
       if (!active) return;
       setDraft(company);
+      setLeadEmail(inbox);
       setStatus('idle');
     });
     return () => {
@@ -47,11 +50,17 @@ export function CompanyForm() {
       setMessage(`${issue?.path.join(' › ') || 'Valeur'} : ${issue?.message ?? 'invalide'}`);
       return;
     }
+    const inbox = leadEmailSchema.safeParse(leadEmail);
+    if (!inbox.success) {
+      setStatus('error');
+      setMessage('Adresse de réception des demandes : adresse e-mail invalide');
+      return;
+    }
 
     setStatus('saving');
     setMessage(''); // relance l'animation du toast même si le texte est identique
     try {
-      await saveCompany(parsed.data);
+      await Promise.all([saveCompany(parsed.data), saveLeadEmail(inbox.data)]);
       setStatus('success');
       setMessage('Informations enregistrées.');
     } catch (error) {
@@ -124,12 +133,23 @@ export function CompanyForm() {
             onChange={(phoneE164) => update({ contact: { ...draft.contact, phoneE164 } })}
           />
         </div>
-        <Field
-          label="Adresse e-mail"
-          value={draft.contact.email}
-          maxLength={180}
-          onChange={(email) => update({ contact: { ...draft.contact, email } })}
-        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field
+            label="Adresse e-mail affichée"
+            value={draft.contact.email}
+            maxLength={180}
+            hint="Visible sur le site. Les visiteurs y répondent."
+            onChange={(email) => update({ contact: { ...draft.contact, email } })}
+          />
+          <Field
+            label="Adresse de réception des demandes"
+            value={leadEmail}
+            maxLength={180}
+            placeholder={draft.contact.email}
+            hint="Non affichée. Vide : les demandes arrivent sur l’adresse affichée."
+            onChange={setLeadEmail}
+          />
+        </div>
         <Field
           label="Délai de réponse annoncé"
           value={draft.responseTime}

@@ -1,6 +1,16 @@
+import { createHash } from 'node:crypto';
+
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
 import { defineSecret } from 'firebase-functions/params';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import nodemailer from 'nodemailer';
+
+import { COMPANY, SITE_URL, formatPhone, managerEmail, resetEmail, visitorEmail } from './emails.js';
+
+initializeApp();
 
 /**
  * Publication du site depuis le back-office.
@@ -98,24 +108,25 @@ export const publishStatus = onCall(options, async (request) => {
 });
 
 /**
- * Email au gérant à chaque nouvelle demande de contact.
+ * Email au gérant à chaque nouvelle demande de contact, et accusé de
+ * réception au visiteur.
  *
  * Déclenchée par l'écriture de la demande dans Firestore : le formulaire ne
  * change pas, et si l'envoi échoue la demande reste visible dans le
- * back-office. L'email part par l'API de Brevo ; « Répondre » écrit
+ * back-office. Les emails partent en SMTP par la boîte Hostinger du domaine
+ * (SPF et DKIM déjà en place) ; « Répondre » sur l'email au gérant écrit
  * directement au visiteur.
  *
- * Clé API Brevo (SMTP & API › Clés API), enregistrée avec
- *   firebase functions:secrets:set BREVO_API_KEY
- * L'adresse d'expédition doit appartenir à un domaine authentifié dans Brevo
- * (SPF/DKIM), sinon l'email part en spam.
+ * Mot de passe de la boîte d'expédition (hPanel › Emails), enregistré avec
+ *   firebase functions:secrets:set SMTP_PASSWORD
  */
 
-const BREVO_API_KEY = defineSecret('BREVO_API_KEY');
+const SMTP_PASSWORD = defineSecret('SMTP_PASSWORD');
 
-const SITE_URL = 'https://eco2bat.fr';
-const SENDER = { name: 'Site ECO2BAT', email: 'noreply@eco2bat.fr' };
-const MANAGER = { name: 'ECO2BAT', email: 'contact@eco2bat.fr' };
+const SMTP_USER = 'noreply@eco2bat.fr';
+const SENDER = { name: 'Site ECO2BAT', address: SMTP_USER };
+// Adresse de secours, si le back-office n'en donne aucune.
+const MANAGER = { name: 'ECO2BAT', address: 'contact@eco2bat.fr' };
 
 // Libellés repris de `src/lib/leads.ts` (les fonctions ne lisent pas le code
 // du site) : à garder alignés.
@@ -147,36 +158,99 @@ const LABELS = {
 
 const label = (kind, value) => LABELS[kind][value] ?? value;
 
-/**
- * Numéro saisi librement dans le formulaire (« 0612345678 », « +33 6 12… »,
- * « 06.12.34.56.78 »). Un numéro français est affiché « 06 12 34 56 78 » et
- * appelé au format international ; tout autre est laissé tel que saisi.
- */
-function formatPhone(raw) {
-  const digits = raw.replace(/[^\d+]/g, '').replace(/^00/, '+');
-  const national = digits.startsWith('+33')
-    ? `0${digits.slice(3).replace(/^0/, '')}`
-    : digits;
-
-  if (/^0[1-9]\d{8}$/.test(national)) {
-    return {
-      display: national.replace(/(\d{2})(?=\d)/g, '$1 '),
-      href: `tel:+33${national.slice(1)}`,
-    };
-  }
-  return { display: raw.trim(), href: `tel:${digits}` };
+function smtp() {
+  return nodemailer.createTransport({
+    host: 'smtp.hostinger.com',
+    port: 465,
+    secure: true,
+    auth: { user: SMTP_USER, pass: SMTP_PASSWORD.value() },
+  });
 }
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+/**
+ * Adresses réglées dans le back-office (Entreprise › Contact) :
+ * - `contact` : l'adresse affichée sur le site, en réponse à l'accusé de
+ *   réception ;
+ * - `inbox` : où arrivent les nouvelles demandes. Rangée à part, dans
+ *   `settings/notifications`, car elle n'est pas publique ; vide, c'est
+ *   l'adresse affichée.
+ */
+async function leadAddresses() {
+  const db = getFirestore();
+  const [company, notifications] = await Promise.all([
+    db.doc('settings/company').get().catch(() => null),
+    db.doc('settings/notifications').get().catch(() => null),
+  ]);
+  const displayed = company?.get('contact.email') || MANAGER.address;
+  const inbox = notifications?.get('leadEmail') || displayed;
+  return {
+    contact: { name: MANAGER.name, address: displayed },
+    inbox: { name: MANAGER.name, address: inbox },
+  };
+}
+
+// ─── Protection de l'accusé de réception ─────────────────────────────────────
+//
+// L'accusé part à l'adresse tapée dans le formulaire et reprend le texte saisi.
+// Un robot pourrait s'en servir pour faire envoyer, au nom d'ECO2BAT, un
+// message de son choix à des inconnus. Deux parades, sans effet pour un vrai
+// visiteur ; le gérant, lui, reçoit toujours la demande complète.
+
+/** Vrai si le texte contient un lien, adresses email mises à part. */
+function hasLink(text) {
+  if (!text) return false;
+  const withoutEmails = String(text).replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, ' ');
+  return /https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|fr|eu|io|co|me|ru|cn|xyz|info|biz|top|site|online|shop|app|link|ly|click|store)\b/i.test(
+    withoutEmails,
+  );
+}
+
+/** 1. Le texte saisi qui contient un lien n'est pas repris dans l'accusé. */
+function withoutLinks(lead) {
+  return {
+    ...lead,
+    name: hasLink(lead.name) ? '' : lead.name,
+    city: hasLink(lead.city) ? '' : lead.city,
+    message: hasLink(lead.message) ? '' : lead.message,
+  };
+}
+
+const ACK_LIMITS = { perAddressPerDay: 2, perHour: 20 };
+
+/**
+ * 2. Nombre d'accusés limité, par adresse et par jour, et en tout par heure.
+ * Compteurs dans `mailQuota` (fermée au public par `firestore.rules`), avec
+ * l'adresse hachée : on n'y garde pas d'email en clair. `expireAt` permet de
+ * les faire supprimer par une règle TTL de Firestore.
+ * En cas d'erreur, l'accusé ne part pas : c'est un confort, pas une nécessité.
+ */
+async function ackAllowed(email) {
+  const db = getFirestore();
+  const now = new Date();
+  const iso = now.toISOString();
+  const address = createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
+  const perAddress = db.doc(`mailQuota/ack-${address}-${iso.slice(0, 10)}`);
+  const perHour = db.doc(`mailQuota/ack-all-${iso.slice(0, 13)}`);
+  const expireAt = new Date(now.getTime() + 2 * 24 * 3600 * 1000);
+
+  try {
+    return await db.runTransaction(async (tx) => {
+      const [a, h] = await Promise.all([tx.get(perAddress), tx.get(perHour)]);
+      const sentToAddress = a.get('count') ?? 0;
+      const sentThisHour = h.get('count') ?? 0;
+      if (sentToAddress >= ACK_LIMITS.perAddressPerDay || sentThisHour >= ACK_LIMITS.perHour) return false;
+      tx.set(perAddress, { count: sentToAddress + 1, expireAt });
+      tx.set(perHour, { count: sentThisHour + 1, expireAt });
+      return true;
+    });
+  } catch (error) {
+    console.error('[leads] compteur d’envois illisible, accusé non envoyé', error);
+    return false;
+  }
 }
 
 export const notifyNewLead = onDocumentCreated(
-  { document: 'leads/{leadId}', region: 'europe-west1', secrets: [BREVO_API_KEY], maxInstances: 1 },
+  { document: 'leads/{leadId}', region: 'europe-west1', secrets: [SMTP_PASSWORD], maxInstances: 1 },
   async (event) => {
     const lead = event.data?.data();
     if (!lead) return;
@@ -190,20 +264,32 @@ export const notifyNewLead = onDocumentCreated(
       timeStyle: 'short',
     });
 
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'api-key': BREVO_API_KEY.value(),
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        sender: SENDER,
-        to: [MANAGER],
-        replyTo: { name: lead.name, email: lead.email },
+    const { inbox, contact } = await leadAddresses();
+    const transport = smtp();
+    const send = (success, message) =>
+      transport
+        .sendMail({ from: SENDER, ...message })
+        .then(() => console.info(`[leads] ${success}`, event.params.leadId))
+        .catch((error) => console.error(`[leads] échec de l’envoi (${success})`, event.params.leadId, error));
+
+    // Saisie par le gérant lui-même depuis le back-office : inutile de le
+    // prévenir, seul le récapitulatif part à la personne.
+    const fromAdmin = lead.source === 'admin';
+
+    // Saisie depuis le back-office (réservée au gérant par `firestore.rules`) :
+    // aucune protection à appliquer.
+    const ack = fromAdmin ? lead : withoutLinks(lead);
+    const sendAck = fromAdmin || (await ackAllowed(lead.email));
+    if (!sendAck) console.warn('[leads] limite atteinte, accusé non envoyé', event.params.leadId);
+
+    // Les deux envois sont indépendants : l'échec de l'un n'empêche pas l'autre.
+    await Promise.all([
+      !fromAdmin && send('gérant prévenu', {
+        to: inbox,
+        replyTo: { name: lead.name, address: lead.email },
         subject: `Nouvelle demande — ${prestation} · ${propertyType} · ${lead.city}`,
-        htmlContent: managerEmail({ lead, prestation, propertyType, deadline, receivedAt }),
-        textContent: [
+        html: managerEmail({ lead, prestation, propertyType, deadline, receivedAt }),
+        text: [
           `Nouvelle demande de ${lead.name}`,
           '',
           `Prestation : ${prestation}`,
@@ -220,111 +306,103 @@ export const notifyNewLead = onDocumentCreated(
           .filter((line) => line !== null)
           .join('\n'),
       }),
-    });
-
-    if (!response.ok) {
-      console.error('[leads] Brevo a refusé l’envoi', response.status, await response.text());
-      return;
-    }
-    console.info('[leads] gérant prévenu de la demande', event.params.leadId);
+      sendAck && send('accusé de réception envoyé', {
+        to: lead.email,
+        replyTo: contact,
+        subject: fromAdmin ? 'Récapitulatif de votre demande — ECO2BAT' : 'Votre demande a bien été reçue — ECO2BAT',
+        html: visitorEmail({ lead: ack, prestation, propertyType, deadline, fromAdmin }),
+        text: [
+          ack.name ? `Bonjour ${ack.name},` : 'Bonjour,',
+          '',
+          fromAdmin
+            ? 'Suite à notre échange, voici le récapitulatif de votre demande. Nous revenons vers vous rapidement.'
+            : 'Nous avons bien reçu votre demande et nous vous recontactons rapidement.',
+          '',
+          'Récapitulatif de votre demande',
+          `Prestation : ${prestation}`,
+          `Type de bien : ${propertyType}`,
+          ack.city ? `Commune : ${ack.city}` : null,
+          `Échéance : ${deadline}`,
+          `Email : ${lead.email}`,
+          lead.phone ? `Téléphone : ${formatPhone(lead.phone).display}` : null,
+          ack.message ? `\nVotre message :\n${ack.message}` : null,
+          '',
+          `Besoin d’une réponse plus rapide ? Appelez-nous au ${COMPANY.phone.display}.`,
+          'Vous pouvez aussi répondre directement à cet email.',
+          '',
+          'L’équipe ECO2BAT',
+          SITE_URL,
+        ]
+          .filter((line) => line !== null)
+          .join('\n'),
+      }),
+    ]);
   },
 );
 
-/** Email au gérant, en tableaux et styles en ligne pour les messageries. */
-function managerEmail({ lead, prestation, propertyType, deadline, receivedAt }) {
-  const e = escapeHtml;
-  const font = "'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif";
-  const serif = "'Source Serif 4', Georgia, 'Times New Roman', serif";
-  const phone = lead.phone ? formatPhone(lead.phone) : null;
-  const phoneHref = phone?.href ?? null;
+/**
+ * Mot de passe oublié du back-office.
+ *
+ * Firebase génère le lien (code à usage unique, valable une heure), mais
+ * l'email part par la boîte Hostinger, comme les demandes de contact, et le
+ * lien mène à notre page `/admin/mot-de-passe/` au lieu de la page Firebase.
+ *
+ * Appelable sans être connecté (c'est le principe). La réponse est toujours la
+ * même, que l'adresse ait un compte ou non : on ne révèle pas qui est gérant.
+ * Seuls les comptes existants reçoivent un email.
+ */
+export const sendPasswordReset = onCall(
+  { region: 'europe-west1', secrets: [SMTP_PASSWORD], maxInstances: 1 },
+  async (request) => {
+    const email = String(request.data?.email ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new HttpsError('invalid-argument', 'Adresse e-mail invalide.');
+    }
 
-  const row = (name, value, last = false) => `
-    <tr>
-      <td class="row-label" style="padding:12px 0;width:150px;color:#78716c;font-size:15px;${last ? '' : 'border-bottom:1px solid #f0efec;'}">${name}</td>
-      <td class="row-value" style="padding:12px 0;font-size:15px;font-weight:600;color:#1c1917;word-break:break-word;${last ? '' : 'border-bottom:1px solid #f0efec;'}">${value}</td>
-    </tr>`;
+    // En développement, le lien ramène sur le `next dev` local.
+    const origin = /^http:\/\/localhost:\d+$/.test(request.data?.origin ?? '')
+      ? request.data.origin
+      : SITE_URL;
 
-  const rows = [
-    ['Prestation', e(prestation)],
-    ['Type de bien', e(propertyType)],
-    ['Commune', e(lead.city)],
-    ['Échéance', e(deadline)],
-    ['Email', `<a href="mailto:${e(lead.email)}" style="color:#226b1f;">${e(lead.email)}</a>`],
-    ...(lead.phone ? [['Téléphone', `<a href="${e(phoneHref)}" style="color:#226b1f;">${e(phone?.display)}</a>`]] : []),
-    ['Newsletter', lead.newsletter ? 'Accepte de la recevoir' : 'Non'],
-  ];
-
-  const urgent = lead.deadline === 'urgent';
-
-  return `<!doctype html>
-<html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nouvelle demande</title>
-<style>
-  @media (max-width: 600px) {
-    .outer { padding: 12px 8px !important; }
-    .px { padding-left: 20px !important; padding-right: 20px !important; }
-    .btn-cell { display: block !important; width: 100% !important; padding: 0 0 10px !important; }
-    .row-label { display: block !important; width: auto !important; padding: 12px 0 2px !important; border-bottom: 0 !important; }
-    .row-value { display: block !important; padding: 0 0 12px !important; }
-    .title { font-size: 26px !important; }
-  }
-</style>
-</head>
-<body style="margin:0;padding:0;background:#f6f5f2;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f2;">
-<tr><td class="outer" align="center" style="padding:32px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffdfa;border:1px solid #ebe7e0;border-radius:8px;font-family:${font};color:#1c1917;">
-  <tr><td class="px" style="padding:24px 32px;border-bottom:1px solid #ebe7e0;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td style="font-family:${font};font-size:22px;font-weight:700;letter-spacing:0.02em;"><span style="color:#005ca9;">ECO2</span><span style="color:#379e32;">BAT</span></td>
-      <td align="right" style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#78716c;">Nouvelle demande</td>
-    </tr></table>
-  </td></tr>
-
-  <tr><td class="px" style="padding:32px 32px 8px;">
-    <span style="display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;${urgent ? 'color:#92400e;background:#fef3c7;' : 'color:#44403c;background:#f0efec;'}">${e(deadline)}</span>
-    <span style="display:inline-block;font-size:13px;font-weight:600;color:#226b1f;background:#e2f1e0;border-radius:999px;padding:4px 12px;">${e(prestation)}</span>
-    <h1 class="title" style="margin:14px 0 8px;font-family:${serif};font-weight:600;font-size:30px;line-height:1.2;color:#1c1917;">${e(lead.name)}</h1>
-    <p style="margin:0;font-size:16px;line-height:1.5;color:#44403c;">${e(prestation)} · ${e(propertyType.toLowerCase())} à ${e(lead.city)}.</p>
-  </td></tr>
-
-  <tr><td class="px" style="padding:16px 32px 24px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      ${
-        phoneHref
-          ? `<td class="btn-cell" width="50%" style="padding-right:6px;"><a href="${e(phoneHref)}" style="display:block;text-align:center;text-decoration:none;background:#2b8527;color:#ffffff;font-weight:700;font-size:16px;padding:14px 16px;border-radius:6px;">Appeler ${e(phone?.display)}</a></td>`
-          : ''
+    let firebaseLink;
+    try {
+      firebaseLink = await getAuth().generatePasswordResetLink(email);
+    } catch (error) {
+      if (error?.code === 'auth/user-not-found' || error?.code === 'auth/email-not-found') {
+        console.info('[reset] adresse sans compte, rien envoyé');
+        return { ok: true };
       }
-      <td class="btn-cell" width="50%" style="${phoneHref ? 'padding-left:6px;' : ''}"><a href="mailto:${e(lead.email)}" style="display:block;text-align:center;text-decoration:none;background:#ffffff;color:#1c1917;border:1px solid #d6d3d1;font-weight:600;font-size:16px;padding:13px 16px;border-radius:6px;">Répondre par email</a></td>
-    </tr></table>
-  </td></tr>
+      console.error('[reset] Firebase n’a pas généré le lien', error);
+      throw new HttpsError('internal', 'Impossible de préparer le lien.');
+    }
 
-  <tr><td class="px" style="padding:0 32px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #ebe7e0;">
-      ${rows.map(([name, value], index) => row(name, value, index === rows.length - 1)).join('')}
-    </table>
-  </td></tr>
+    const oobCode = new URL(firebaseLink).searchParams.get('oobCode');
+    const link = `${origin}/admin/mot-de-passe/?oobCode=${encodeURIComponent(oobCode)}`;
 
-  ${
-    lead.message
-      ? `<tr><td class="px" style="padding:24px 32px 0;">
-    <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#78716c;">Son message</p>
-    <div style="background:#f6f5f2;border-radius:6px;padding:16px 20px;font-size:15px;line-height:1.6;color:#292524;white-space:pre-line;">${e(lead.message)}</div>
-  </td></tr>`
-      : ''
-  }
+    try {
+      await smtp().sendMail({
+        from: SENDER,
+        to: email,
+        subject: 'Réinitialiser votre mot de passe — ECO2BAT',
+        html: resetEmail(link),
+        text: [
+          'Bonjour,',
+          '',
+          'Pour choisir un nouveau mot de passe pour l’administration du site, ouvrez ce lien :',
+          link,
+          '',
+          'Le lien est valable une heure et ne sert qu’une fois.',
+          'Si vous n’êtes pas à l’origine de cette demande, ignorez cet email : votre mot de passe reste inchangé.',
+          '',
+          'Site ECO2BAT',
+        ].join('\n'),
+      });
+    } catch (error) {
+      console.error('[reset] échec de l’envoi', error);
+      throw new HttpsError('internal', 'L’email n’a pas pu être envoyé.');
+    }
 
-  <tr><td class="px" style="padding:28px 32px 32px;">
-    <a href="${SITE_URL}/admin/" style="color:#226b1f;font-weight:700;font-size:15px;text-decoration:none;">Ouvrir la demande dans l’administration →</a>
-  </td></tr>
-
-  <tr><td class="px" style="padding:20px 32px;background:#fafaf9;border-top:1px solid #ebe7e0;border-radius:0 0 8px 8px;font-size:13px;line-height:1.5;color:#57534e;">
-    Reçue le ${e(receivedAt)} via le formulaire de eco2bat.fr.<br>
-    Répondre à cet email écrit directement à ${e(lead.name)}.
-  </td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`;
-}
+    console.info('[reset] lien envoyé');
+    return { ok: true };
+  },
+);

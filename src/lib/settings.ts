@@ -38,6 +38,28 @@ export async function saveSettings(settings: Settings): Promise<void> {
   );
 }
 
+/**
+ * Adresse où arrivent les nouvelles demandes de contact, lue par la fonction
+ * `notifyNewLead`. Document à part, non public (voir `firestore.rules`).
+ * Vide : les demandes arrivent sur l'adresse affichée sur le site.
+ */
+const NOTIFICATIONS_DOC = 'notifications';
+
+export const leadEmailSchema = z.union([z.literal(''), z.string().trim().email().max(180)]);
+
+export async function getLeadEmail(): Promise<string> {
+  const snapshot = await getDoc(doc(getDb(), collections.settings, NOTIFICATIONS_DOC));
+  const value = snapshot.exists() ? snapshot.get('leadEmail') : '';
+  return typeof value === 'string' ? value : '';
+}
+
+export async function saveLeadEmail(leadEmail: string): Promise<void> {
+  await setDoc(doc(getDb(), collections.settings, NOTIFICATIONS_DOC), {
+    leadEmail,
+    updatedAt: serverTimestamp(),
+  });
+}
+
 /** Identifiants de suivi. Pris en compte à la prochaine publication. */
 export async function getTracking(): Promise<Tracking> {
   const snapshot = await getDoc(doc(getDb(), collections.settings, TRACKING_DOC));

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { PublishControl } from './PublishControl';
 import { container } from '@/components/layout/ui';
 import { getClientAuth } from '@/lib/firebase/client';
+import { requestPasswordReset } from '@/lib/password-reset';
 import { setAdminHint } from '@/lib/public-store';
 
 /**
@@ -67,6 +68,8 @@ export function AdminGate({
 
           <nav aria-label="Navigation de l’administration" className="flex gap-1">
             <AdminLink href="/admin/">Demandes</AdminLink>
+            <AdminLink href="/admin/insights/">Insights</AdminLink>
+            <AdminLink href="/admin/newsletter/">Newsletter</AdminLink>
             <AdminLink href="/admin/entreprise/">Entreprise</AdminLink>
             <AdminLink href="/admin/parametres/">Paramètres</AdminLink>
             <AdminLink href="/admin/suivi/">Suivi</AdminLink>
@@ -86,6 +89,16 @@ export function AdminGate({
 
         <div className="border-t border-ink-100">
           <div className={`${container} flex flex-wrap items-center justify-end gap-4 py-2 text-sm`}>
+            {/* Guide d'utilisation pour le gérant, régénéré à la main quand
+                le back-office change (captures comprises). */}
+            <a
+              href="/admin/guide-du-site.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="mr-auto text-ink-500 hover:text-ink-800"
+            >
+              Guide d’utilisation (PDF) ↗
+            </a>
             <Link href="/" target="_blank" rel="noreferrer" className="text-ink-500 hover:text-ink-800">
               Voir et modifier le site ↗
             </Link>
@@ -116,6 +129,9 @@ function AdminLink({ href, children }: { href: string; children: React.ReactNode
 function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [forgot, setForgot] = useState(false);
+
+  if (forgot) return <ForgotScreen onBack={() => setForgot(false)} />;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -190,6 +206,89 @@ function LoginScreen() {
           {pending ? 'Connexion…' : 'Se connecter'}
         </button>
       </form>
+
+      <button
+        type="button"
+        onClick={() => setForgot(true)}
+        className="mt-4 text-sm text-ink-500 underline hover:text-ink-800"
+      >
+        Mot de passe oublié ?
+      </button>
+    </div>
+  );
+}
+
+function ForgotScreen({ onBack }: { onBack: () => void }) {
+  const [state, setState] = useState<'idle' | 'pending' | 'sent' | 'error'>('idle');
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setState('pending');
+    const form = new FormData(event.currentTarget);
+
+    try {
+      await requestPasswordReset(String(form.get('email') ?? ''));
+      setState('sent');
+    } catch (cause) {
+      console.error('[admin] échec de la demande de réinitialisation', cause);
+      setState('error');
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-sm px-4 py-24">
+      <h1 className="font-display text-2xl text-ink-900">Mot de passe oublié</h1>
+
+      {state === 'sent' ? (
+        <p role="status" className="mt-6 rounded-md bg-green-50 p-3 text-sm text-green-900">
+          Si cette adresse a un accès, un email vient de partir avec un lien pour choisir un nouveau
+          mot de passe. Pensez à regarder dans les indésirables.
+        </p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-ink-600">
+            Indiquez votre adresse : nous vous envoyons un lien pour choisir un nouveau mot de passe.
+          </p>
+
+          <form onSubmit={onSubmit} className="mt-8 space-y-4">
+            {state === 'error' && (
+              <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-900">
+                L’email n’a pas pu être envoyé. Réessayez dans quelques minutes.
+              </p>
+            )}
+
+            <div>
+              <label htmlFor="reset-email" className="block text-sm font-semibold text-ink-800">
+                Adresse e-mail
+              </label>
+              <input
+                id="reset-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="username"
+                className="mt-1 w-full rounded-md border border-ink-200 px-3 py-2.5"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={state === 'pending'}
+              className="w-full rounded-md bg-ink-700 px-4 py-3 font-semibold text-white hover:bg-ink-800 disabled:bg-ink-300"
+            >
+              {state === 'pending' ? 'Envoi…' : 'Recevoir le lien'}
+            </button>
+          </form>
+        </>
+      )}
+
+      <button
+        type="button"
+        onClick={onBack}
+        className="mt-4 text-sm text-ink-500 underline hover:text-ink-800"
+      >
+        ← Retour à la connexion
+      </button>
     </div>
   );
 }

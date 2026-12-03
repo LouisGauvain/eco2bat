@@ -59,8 +59,9 @@ export function getDb(): Firestore {
 }
 
 /**
- * Fonctions Cloud — seule la publication du site en utilise : déclencher un
- * build demande un jeton GitHub, qui ne peut pas vivre dans le navigateur.
+ * Fonctions Cloud — publication du site (jeton GitHub) et email « mot de
+ * passe oublié » (SMTP Hostinger) : deux secrets qui ne peuvent pas vivre
+ * dans le navigateur.
  * Même région que dans `functions/index.js`.
  */
 export function getClientFunctions(): Functions {
@@ -74,6 +75,7 @@ export function getClientFunctions(): Functions {
 /** Noms de collections centralisés — évite les fautes de frappe silencieuses. */
 export const collections = {
   leads: 'leads',
+  newsletter: 'newsletter',
   settings: 'settings',
   pages: 'pages',
   redirects: 'redirects',

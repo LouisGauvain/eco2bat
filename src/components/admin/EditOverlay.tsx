@@ -57,6 +57,18 @@ export function EditOverlay() {
   const [pages, setPages] = useState<PageEntry[] | null>(null);
   const [importing, setImporting] = useState(false);
   const [draft, setDraft] = useState<Page | null>(null);
+  // Barre masquée à la demande, quand elle gêne : mémorisé dans le navigateur.
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    setHidden(localStorage.getItem(HIDDEN_KEY) === '1');
+  }, []);
+
+  function toggleHidden(value: boolean) {
+    setHidden(value);
+    if (value) setOpen(false);
+    localStorage.setItem(HIDDEN_KEY, value ? '1' : '0');
+  }
 
   const reload = useCallback(() => {
     listPages()
@@ -132,9 +144,24 @@ export function EditOverlay() {
       observer.disconnect();
       footer.style.paddingBottom = '';
     };
-  }, [isAdmin, pathname]);
+  }, [isAdmin, pathname, hidden]);
 
   if (!isAdmin) return null;
+
+  if (hidden) {
+    return (
+      <button
+        type="button"
+        onClick={() => toggleHidden(false)}
+        title="Afficher la barre d’administration"
+        // À droite du bouton des cookies (44 px en bas à gauche, voir
+        // `CookieBanner`), aligné sur lui.
+        className="fixed bottom-4 left-[4.25rem] z-50 flex h-11 items-center rounded-full border border-ink-700 bg-ink-900 px-4 text-xs font-semibold text-ink-100 shadow-md hover:bg-ink-800 print:hidden"
+      >
+        Admin
+      </button>
+    );
+  }
 
   return (
     <>
@@ -173,6 +200,14 @@ export function EditOverlay() {
           <Link href="/admin/" className="ml-auto text-ink-300 underline underline-offset-4 hover:text-white">
             Back-office
           </Link>
+          <button
+            type="button"
+            onClick={() => toggleHidden(true)}
+            title="Masquer la barre d’administration"
+            className="rounded-md border border-ink-600 px-2.5 py-1 text-ink-300 hover:bg-ink-800 hover:text-white"
+          >
+            Masquer
+          </button>
         </div>
       </div>
 
@@ -200,6 +235,8 @@ export function EditOverlay() {
     </>
   );
 }
+
+const HIDDEN_KEY = 'eco2bat:admin-bar-hidden';
 
 /** Le site sert des URL avec slash final : on compare sur cette forme. */
 function normalize(pathname: string): string {

@@ -38,7 +38,7 @@ service cloud.firestore {
         return d.keys().hasOnly([
                  'name', 'email', 'phone', 'prestation', 'propertyType',
                  'city', 'deadline', 'message', 'newsletter', 'status',
-                 'createdAt', 'consentAt'
+                 'createdAt', 'consentAt', 'source'
                ])
                && d.keys().hasAll([
                  'name', 'email', 'prestation', 'propertyType',
@@ -53,6 +53,9 @@ service cloud.firestore {
                    || (d.message is string && d.message.size() <= 4000))
                // Accord newsletter : un booléen, jamais autre chose.
                && (!('newsletter' in d) || d.newsletter is bool)
+               // Demande saisie par le gérant (téléphone, salon…) : seul un
+               // compte connecté peut la marquer comme telle.
+               && (!('source' in d) || (d.source == 'admin' && isSignedIn()))
                && d.city is string && d.city.size() >= 2 && d.city.size() <= 120
                && d.prestation in ['renovation', 'dpe', 'audit-energetique',
                                    'mesure-physique', 'controle-rt2012',
@@ -69,10 +72,17 @@ service cloud.firestore {
       }
     }
 
+    // Inscrits à la newsletter dont la demande a été supprimée : la fiche est
+    // recopiée ici par le back-office pour que l'inscription survive.
+    match /newsletter/{email} {
+      allow read, write: if isSignedIn();
+    }
+
     match /settings/{docId} {
       // Le bandeau d'information et les coordonnées de l'entreprise sont
-      // affichés sur le site public.
-      allow read: if true;
+      // affichés sur le site public. Sauf `notifications` (adresse de
+      // réception des demandes), qui n'a pas à être publique.
+      allow read: if docId != 'notifications' || isSignedIn();
       allow write: if isSignedIn();
     }
 
