@@ -15,7 +15,7 @@ export const site = {
    */
   owner: {
     name: 'Pierre-Yves VENAILLE',
-    role: 'Ingénieur Arts et Métiers, gérant',
+    role: 'Ingénieur Arts et Métiers, fondateur',
   },
   /** Année de création, mise en avant sur l'accueil et les pages de mission. */
   since: 2008,

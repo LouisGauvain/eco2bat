@@ -160,7 +160,7 @@ function LoginScreen() {
     <div className="mx-auto w-full max-w-sm px-4 py-24">
       <h1 className="font-display text-2xl text-ink-900">Administration</h1>
       <p className="mt-2 text-sm text-ink-600">
-        Accès réservé au gérant du bureau d’études.
+        Accès réservé au fondateur du bureau d’études.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4">

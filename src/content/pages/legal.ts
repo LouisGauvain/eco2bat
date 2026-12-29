@@ -14,6 +14,13 @@ import { site } from '../site';
 
 const address = `${site.address.street}, ${site.address.postalCode} ${site.address.city}`;
 
+/**
+ * Entreprise individuelle, d'après l'annuaire public des entreprises
+ * (SIREN 507 914 612). La mention « entrepreneur individuel » ou « EI » doit
+ * accompagner le nom.
+ */
+const editor = `${site.owner.name}, entrepreneur individuel (EI)`;
+
 export const mentionsLegales: SeedPage = {
   slug: ['mentions-legales'],
   navLabel: 'Mentions légales',
@@ -28,7 +35,7 @@ export const mentionsLegales: SeedPage = {
       type: 'callout',
       tone: 'warning',
       title: 'Trame à compléter avant mise en ligne',
-      text: "Renseigner les champs entre crochets à partir de l'extrait Kbis ou de l'avis de situation SIRENE, et faire relire l'ensemble par le client. Cette page conditionne la conformité LCEN du site.",
+      text: "Renseigner l'assurance professionnelle (champs entre crochets) à partir de l'attestation du client, et faire relire l'ensemble par le client. Cette page conditionne la conformité LCEN du site.",
     },
     {
       type: 'section',
@@ -36,12 +43,12 @@ export const mentionsLegales: SeedPage = {
       body: [
         {
           list: [
-            `Dénomination : ${site.legalName}`,
-            `Forme juridique : [à compléter]`,
+            `Entreprise : ${editor}`,
+            `Nom commercial : ${site.name}`,
+            'Forme juridique : entreprise individuelle',
             `Siège social : ${address}`,
-            `SIRET : [à compléter] — RCS [ville] [numéro]`,
-            `Numéro de TVA intracommunautaire : [à compléter]`,
-            `Capital social : [à compléter, le cas échéant]`,
+            'SIRET : 507 914 612 00035',
+            'Numéro de TVA intracommunautaire : FR45 507914612',
             `Directeur de la publication : ${site.owner.name}`,
             `Téléphone : ${site.contact.phone}`,
             `Courriel : ${site.contact.email}`,
@@ -60,7 +67,7 @@ export const mentionsLegales: SeedPage = {
       type: 'section',
       title: 'Hébergement',
       body: [
-        "Le site est hébergé par Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande, dans le cadre du service Firebase App Hosting de Google Cloud Platform.",
+        "Le site est hébergé par Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande, dans le cadre du service Firebase Hosting.",
       ],
     },
     {
@@ -105,7 +112,7 @@ export const politiqueConfidentialite: SeedPage = {
       type: 'section',
       title: 'Responsable de traitement',
       body: [
-        `${site.legalName}, ${address}. Contact : ${site.contact.email} — ${site.contact.phone}.`,
+        `${editor}, exerçant sous le nom commercial ${site.name}, ${address}. Contact : ${site.contact.email} — ${site.contact.phone}.`,
       ],
     },
     {
@@ -128,8 +135,9 @@ export const politiqueConfidentialite: SeedPage = {
       type: 'section',
       title: 'Destinataires et sous-traitants',
       body: [
-        "Vos données ne sont ni vendues, ni transmises à des fins commerciales. Elles sont accessibles au seul gérant du bureau d'études.",
+        "Vos données ne sont ni vendues, ni transmises à des fins commerciales. Elles sont accessibles au seul fondateur du bureau d'études.",
         "Elles sont hébergées par Google Cloud Platform (Firebase) au sein de l'Union européenne. Google Ireland Limited agit en qualité de sous-traitant.",
+        "Les courriels envoyés par le site transitent par la messagerie de notre domaine, fournie par Hostinger, également sous-traitant.",
       ],
     },
     {
