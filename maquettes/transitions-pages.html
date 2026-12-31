@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr" data-style="glisse">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changement de page : cinq styles</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--sans:'Source Sans 3',system-ui,sans-serif;--serif:'Source Serif 4',Georgia,serif;--e:cubic-bezier(.22,.8,.2,1)}
+body{font-family:var(--sans);background:#0c1722;color:#fff;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #62b55c;outline-offset:3px;border-radius:4px}
+#page{position:fixed;inset:0;background:#0c1722;view-transition-name:page}
+#page img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transform:scaleX(-1)}
+#page:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,18,28,.9),rgba(9,18,28,.7) 32%,transparent 70%),linear-gradient(rgba(9,18,28,.6),transparent 24%)}
+#txt{position:absolute;z-index:1;left:max(24px,calc((100vw - 1240px)/2));top:50%;translate:0 -58%;max-width:min(560px,100vw - 48px)}
+#txt h1{font:600 clamp(40px,5.1vw,78px)/1.06 var(--serif);letter-spacing:-.022em}
+#txt p{margin-top:22px;font-size:20px;line-height:1.5;color:#e3ebf2}
+header{position:fixed;z-index:5;inset:0 0 auto;height:76px;padding:0 max(24px,calc((100vw - 1240px)/2));display:flex;gap:26px;align-items:center;view-transition-name:barre}
+header b{margin-right:auto;font-size:19px}
+header button{padding:8px 0;font-weight:600;font-size:17px;border-bottom:2px solid transparent}
+header button[aria-current]{border-color:#62b55c}
+#choix{position:fixed;z-index:9;left:50%;bottom:22px;translate:-50% 0;width:min(1000px,100vw - 24px);background:#fff;color:#14232e;border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;view-transition-name:choix}
+#choix button{text-align:left;padding:10px 12px;border-radius:8px;line-height:1.35;font-size:14px;color:#4a5a64}
+#choix button b{display:block;font-size:16px;color:#14232e}
+#choix button:hover{background:#f4f6f6}
+#choix button[aria-pressed=true]{background:#e3f0e2}
+@media(max-width:760px){header{gap:14px}header b{display:none}header button{font-size:15px}#choix{grid-template-columns:repeat(5,auto);overflow-x:auto}#choix button span{display:none}}
+/* La barre et le panneau ne bougent jamais. */
+::view-transition-group(barre),::view-transition-group(choix){z-index:9}
+::view-transition-old(page),::view-transition-new(page){mix-blend-mode:normal;animation-fill-mode:both}
+@keyframes sort{to{opacity:0}}
+@keyframes entre{from{opacity:0}}
+/* 1 fondu */
+[data-style=fondu]::view-transition-new(page){animation:entre .28s ease both}
+[data-style=fondu]::view-transition-old(page){animation:none}
+/* 2 fondu glissé */
+@keyframes monte{from{opacity:0;transform:translateY(36px)}}
+[data-style=glisse]::view-transition-old(page){animation:sort .16s ease both}
+[data-style=glisse]::view-transition-new(page){animation:monte .48s .08s var(--e) both}
+/* 3 rideau */
+@keyframes rideau{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+@keyframes recule{to{transform:translateY(-8%);filter:brightness(.5)}}
+[data-style=rideau]::view-transition-old(page){animation:recule .65s var(--e) both}
+[data-style=rideau]::view-transition-new(page){animation:rideau .65s var(--e) both}
+/* 4 volet */
+@keyframes volet{from{transform:translateX(100%)}}
+@keyframes cede{to{transform:translateX(-25%);filter:brightness(.55)}}
+[data-style=volet]::view-transition-old(page){animation:cede .55s var(--e) both}
+[data-style=volet]::view-transition-new(page){animation:volet .55s var(--e) both}
+/* 5 zoom */
+@keyframes avance{from{opacity:0;transform:scale(1.06)}}
+[data-style=zoom]::view-transition-old(page){animation:none}
+[data-style=zoom]::view-transition-new(page){animation:avance .6s var(--e) both}
+@media(prefers-reduced-motion:reduce){::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+<main id="page"><img alt=""><div id="txt"><h1></h1><p></p></div></main>
+<header><b>ECO2BAT</b></header>
+<div id="choix" role="group" aria-label="Style de transition"></div>
+<script>
+const pages=[
+ ['DPE','Diagnostic de performance énergétique','Exigé pour vendre ou louer un logement.','raison-vendre'],
+ ['Audit','Audit énergétique logement','Savoir quels travaux faire, et dans quel ordre.','tete-audit'],
+ ['Rénovation','Rénovation énergétique','Vous achetez, ou vous préparez des travaux.','raison-renover'],
+ ['RT2012','Contrôles RT2012','Les contrôles d’une construction neuve.','tete-chantier']];
+const styles=[
+ ['fondu','1. Fondu','En place aujourd’hui'],
+ ['glisse','2. Fondu glissé','La page monte légèrement'],
+ ['rideau','3. Rideau','La page se dévoile par le bas'],
+ ['volet','4. Volet','La page arrive de la droite'],
+ ['zoom','5. Zoom doux','La photo se pose']];
+const $=s=>document.querySelector(s),img=$('#page img');
+pages.forEach(p=>{new Image().src='../public/nouveau/'+p[3]+'.webp'});
+let cur=0;
+const pose=async k=>{cur=k;img.src='../public/nouveau/'+pages[k][3]+'.webp';$('h1').textContent=pages[k][1];$('#txt p').textContent=pages[k][2];
+ document.querySelectorAll('header button').forEach((b,i)=>i===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));await img.decode().catch(()=>{})};
+const va=k=>document.startViewTransition?document.startViewTransition(()=>pose(k)):pose(k);
+pages.forEach((p,k)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>k!==cur&&va(k);$('header').append(b)});
+const marque=()=>document.querySelectorAll('#choix button').forEach((b,i)=>b.setAttribute('aria-pressed',styles[i][0]===document.documentElement.dataset.style));
+styles.forEach(([id,nom,dit])=>{const b=document.createElement('button');b.innerHTML=`<b>${nom}</b><span>${dit}</span>`;b.onclick=()=>{document.documentElement.dataset.style=id;marque();va((cur+1)%pages.length)};$('#choix').append(b)});
+marque();pose(0);
+</script>
+</html>

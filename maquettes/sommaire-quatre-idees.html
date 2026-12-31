@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sommaire ECO2BAT : quatre idées</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{font:18px/1.5 'Source Sans 3',system-ui,sans-serif;color:#14232e;background:#f4f6f6}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #62b55c;outline-offset:3px}
+h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(36px,4.2vw,60px);margin-bottom:40px}
+.tabs{position:sticky;z-index:50;top:0;height:60px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0a1420;color:#b9c6d2}
+.tabs a{padding:8px 18px;border-radius:8px;font-weight:600;white-space:nowrap}
+.tabs a.on{background:#fff;color:#14232e}
+section{min-height:calc(100svh - 60px);padding:72px 0;border-bottom:12px solid #0a1420}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+
+/* 1. bandes */
+.bandes{display:flex;gap:8px;height:min(600px,66svh)}
+.bandes a{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:12px;color:#fff;background:#0c1722;transition:flex .6s cubic-bezier(.22,1,.36,1)}
+.bandes a.on{flex:4.6}
+.bandes img{position:absolute;left:50%;top:0;width:540px;height:100%;object-fit:cover;transform:translateX(-50%)}
+.bandes a:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(9,20,34,.86));transition:background-color .4s}
+.bandes a:not(.on):after{background-color:rgba(9,20,34,.34)}
+.bandes b,.bandes div{position:absolute;z-index:1;transition:opacity .25s}
+.bandes b{left:50%;bottom:24px;writing-mode:vertical-rl;text-orientation:sideways;transform:translateX(-50%) rotate(180deg);font:600 23px/1 'Source Serif 4',Georgia,serif;white-space:nowrap}
+.bandes div{left:28px;bottom:26px;width:420px;opacity:0}
+.bandes h3{font-size:36px}.bandes p{margin-top:8px;color:#e3ebf2}
+.bandes .on b{opacity:0}.bandes .on div{opacity:1;transition-delay:.25s}
+
+/* 2. phrase */
+.phrase{display:grid;grid-template-columns:1fr 440px;gap:72px;align-items:center}
+.phrase h2{margin-bottom:28px;min-height:2.2em}
+.phrase h2 em{font-style:normal;color:#2b8527;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.16em}
+.choix{display:flex;flex-wrap:wrap;gap:10px}
+.choix button{padding:11px 18px;border:1px solid #c3cdd1;border-radius:8px;background:#fff;font-weight:600;transition:border-color .2s,background-color .2s,color .2s}
+.choix button:hover{border-color:#2b8527}
+.choix .on{background:#2b8527;border-color:#2b8527;color:#fff}
+.rep{position:relative;display:block;height:min(560px,62svh);border-radius:14px;overflow:hidden;color:#fff;background:#0c1722}
+.rep img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.rep img.on{opacity:1}
+.rep:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(9,20,34,.9))}
+.rep div{position:absolute;z-index:1;left:28px;right:28px;bottom:26px}
+.rep h3{font-size:36px}.rep p{margin-top:12px;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+
+/* 3. mosaïque */
+.mos{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min(212px,24svh);gap:12px}
+.mos a{position:relative;overflow:hidden;border-radius:12px;color:#fff;background:#0c1722}
+.mos a:nth-child(1){grid-area:span 2/span 2}
+.mos a:nth-child(4),.mos a:nth-child(6){grid-column:span 2}
+.mos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.mos a:hover img{transform:scale(1.06)}
+.mos a:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(9,20,34,.84))}
+.mos div{position:absolute;z-index:1;left:20px;right:20px;bottom:16px}
+.mos h3{font-size:25px}.mos a:first-child h3{font-size:42px}
+.mos p{display:grid;grid-template-rows:0fr;font-size:16.5px;line-height:1.35;opacity:0;transition:grid-template-rows .35s,opacity .35s}
+.mos p span{overflow:hidden}
+.mos a:hover p,.mos a:focus-visible p,.mos a:first-child p{grid-template-rows:1fr;opacity:1}
+
+/* 4. étiquette */
+.eti{display:grid;gap:8px}
+.eti a{display:flex;align-items:center;gap:26px}
+.eti h3{flex:none;width:calc(34% + var(--i)*6.2%);height:min(70px,8.6svh);display:flex;align-items:center;padding-left:24px;color:#fff;font-size:27px;white-space:nowrap;background:var(--c);clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%);transition:width .45s cubic-bezier(.22,1,.36,1)}
+.eti a:hover h3,.eti a:focus-visible h3{width:calc(38% + var(--i)*6.2%)}
+.eti p{color:#4a5a64;line-height:1.3;transition:color .2s}
+.eti a:hover p{color:#14232e}
+
+@media(max-width:860px){
+.tabs{justify-content:start;overflow:auto;padding:0 12px}.tabs a{padding:7px 12px}
+.wrap{width:calc(100% - 40px)}section{padding:52px 0}h2{margin-bottom:26px}
+.bandes{flex-direction:column;height:640px}.bandes img{width:100%}
+.bandes b{writing-mode:initial;transform:none;left:18px;bottom:auto;top:calc(50% - 11px)}
+.bandes div{left:18px;right:18px;bottom:16px;width:auto}.bandes h3{font-size:28px}
+.phrase{grid-template-columns:1fr;gap:28px}.rep{height:340px}.choix button{padding:9px 13px;font-size:16.5px}
+.mos{grid-template-columns:1fr 1fr;grid-auto-rows:150px}.mos h3{font-size:20px}.mos a:first-child h3{font-size:30px}.mos a:nth-child(6){grid-column:span 1}.mos a:nth-child(7){grid-column:span 2}.mos div{left:14px;right:14px;bottom:12px}
+.eti a{display:block}.eti h3,.eti a:hover h3{width:calc(76% + var(--i)*4%);height:50px;font-size:20px;padding-left:16px}.eti p{font-size:16px;margin:4px 0 10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<nav class="tabs" aria-label="Idées"><a href="#i1">1. Bandes photo</a><a href="#i2">2. Phrase à compléter</a><a href="#i3">3. Mosaïque</a><a href="#i4">4. Étiquette énergie</a></nav>
+<section id="i1"><div class="wrap"><h2>Que cherchez-vous&nbsp;?</h2><div class="bandes"></div></div></section>
+<section id="i2"><div class="wrap phrase"><div><h2 aria-live="polite">Bonjour, je <em></em>.</h2><div class="choix"></div></div><a class="rep" href="#"></a></div></section>
+<section id="i3"><div class="wrap"><h2>Que cherchez-vous&nbsp;?</h2><div class="mos"></div></div></section>
+<section id="i4"><div class="wrap"><h2>Que cherchez-vous&nbsp;?</h2><div class="eti"></div></div></section>
+<script>
+const P=[
+['Rénovation énergétique','Vous achetez, ou vous préparez des travaux.','lien-renovation','prépare des travaux','raison-renover'],
+['DPE','Vous vendez ou vous louez un logement.','lien-dpe','vends ou loue un logement'],
+['Audit énergétique','Vous vendez une maison classée E, F ou G.','lien-audit','vends une maison classée E, F ou G'],
+['Mesures physiques','Vous voulez compléter un diagnostic par des mesures sur place.','lien-mesures','veux des mesures sur place'],
+['Contrôles RT2012','Le chantier de votre maison neuve est terminé.','client-chantier','termine une maison neuve'],
+['Économies d’eau et d’énergie','Vous gérez les bâtiments d’une collectivité ou un site touristique.','vue-mairie','gère des bâtiments publics ou un site touristique','raison-patrimoine'],
+['Qui sommes-nous','Vous voulez savoir à qui vous aurez affaire.','pierre-yves','veux savoir à qui j’aurai affaire']];
+const src=n=>`../public/nouveau/${n}.${n==='pierre-yves'?'jpg':'webp'}`,$=s=>document.querySelector(s);
+$('.bandes').innerHTML=P.map(([t,x,i],k)=>`<a href="#" class="${k?'':'on'}"><img src="${src(i)}" alt=""><b aria-hidden="true">${t}</b><div><h3>${t}</h3><p>${x}</p></div></a>`).join('');
+const B=[...$('.bandes').children];B.forEach(b=>['pointerenter','focus'].forEach(e=>b.addEventListener(e,()=>B.forEach(x=>x.classList.toggle('on',x===b)))));
+$('.rep').innerHTML=P.map(p=>`<img src="${src(p[2])}" alt="">`).join('')+'<div><h3></h3><p>Voir la page</p></div>';
+$('.choix').innerHTML=P.map(p=>`<button type="button">${p[3]}</button>`).join('');
+const C=[...$('.choix').children],R=[...document.querySelectorAll('.rep img')];
+const choisir=k=>{C.forEach((c,i)=>{c.classList.toggle('on',i===k);c.setAttribute('aria-pressed',i===k)});R.forEach((r,i)=>r.classList.toggle('on',i===k));$('.phrase em').textContent=P[k][3];$('.rep h3').textContent=P[k][0]};
+C.forEach((c,k)=>c.onclick=()=>choisir(k));choisir(0);
+$('.mos').innerHTML=P.map(([t,x,i,,l])=>`<a href="#"><img src="${src(l||i)}" alt=""><div><h3>${t}</h3><p><span>${x}</span></p></div></a>`).join('');
+const m=(a,b,t)=>Math.round(a+(b-a)*t);
+$('.eti').innerHTML=P.map(([t,x],k)=>`<a href="#" style="--i:${k};--c:rgb(${m(47,0,k/6)},${m(141,92,k/6)},${m(42,169,k/6)})"><h3>${t}</h3><p>${x}</p></a>`).join('');
+document.querySelectorAll('section a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+const N=[...document.querySelectorAll('.tabs a')],S=[...document.querySelectorAll('section')];
+const suivre=()=>{let k=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight/2)k=i});N.forEach((n,i)=>n.classList.toggle('on',i===k))};
+addEventListener('scroll',suivre,{passive:true});suivre();
+</script></body></html>

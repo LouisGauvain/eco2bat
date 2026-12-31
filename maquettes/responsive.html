@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECO2BAT : mobile et tablette</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font:17px/1.5 'Source Sans 3',system-ui,sans-serif;color:#14232e;background:#e3e8ea}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+ul{list-style:none;padding:0}
+:focus-visible{outline:3px solid #62b55c;outline-offset:2px}
+h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+.tabs{position:sticky;z-index:50;top:0;height:60px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0a1420;color:#b9c6d2}
+.tabs button{padding:8px 18px;border-radius:8px;font-weight:600}.tabs [aria-pressed=true]{background:#fff;color:#14232e}
+/* planche */
+.rang{display:flex;justify-content:center;align-items:flex-start;gap:44px;padding:56px 24px;border-bottom:1px solid #cbd4d7}
+.note{width:290px;padding-top:34px}.note h2{font-size:32px;margin-bottom:16px}.note li{padding:9px 0;border-top:1px solid #c3cdd1}
+.ap{display:grid;gap:10px;justify-items:center}.ap>b{font-size:15px;color:#4a5a64}
+.ap.neuf>b{color:#2b8527}
+.tel{position:relative;width:390px;height:800px;overflow:hidden;border-radius:38px;background:#fff;box-shadow:0 0 0 9px #14232e,0 24px 60px rgba(20,35,46,.28)}
+.vieux .tel{width:292px;height:600px;border-radius:30px;box-shadow:0 0 0 7px #8a989f}.vieux img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.tab{width:492px;height:708px;position:relative;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 0 0 10px #14232e,0 24px 60px rgba(20,35,46,.28)}
+.tab>.in{width:820px;height:1180px;transform:scale(.6);transform-origin:0 0;position:relative;overflow:hidden}
+.vieux .tab{width:328px;height:472px;box-shadow:0 0 0 7px #8a989f}
+[data-vue=mobile] .T,[data-vue=tablette] .M{display:none}
+/* commun aux écrans */
+.s{position:absolute;inset:0;overflow:hidden;font-size:17px}
+.tete{position:absolute;z-index:5;inset:0 0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.tete img{height:30px}.nuit{color:#fff}.nuit .tete{height:92px;padding-bottom:28px;background:linear-gradient(rgba(13,34,60,.78),rgba(13,34,60,.5) 50%,transparent)}
+.menu{width:26px;height:19px;border-block:3px solid;background:linear-gradient(currentColor,currentColor) 50%/100% 3px no-repeat}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 22px;border-radius:10px;background:linear-gradient(135deg,#2f8d2a,#1c6a1a);color:#fff;font-weight:700}
+.barre{position:absolute;z-index:6;inset:auto 0 0;display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 16px 22px;background:rgba(255,255,255,.94);box-shadow:0 -1px 0 #d3dadc}
+.barre .btn:first-child{background:#fff;color:#14232e;box-shadow:inset 0 0 0 1.5px #b4c0c5}
+.nuit .barre{background:rgba(12,23,34,.9);box-shadow:none}.nuit .barre .btn:first-child{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.plein{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* rails à faire glisser */
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:20px;padding:0 20px;scrollbar-width:none}
+.rail>*{flex:none;scroll-snap-align:start}
+.carte{position:relative;width:300px;height:100%;border-radius:16px;overflow:hidden;color:#fff;background:#0c1722}
+.carte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.carte:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(9,20,34,.93))}
+.carte>div{position:absolute;z-index:1;left:20px;right:20px;bottom:20px}
+.carte h3{font-size:27px}.carte p{margin-top:7px;color:#e3ebf2;line-height:1.4}
+.carte .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.carte .go a{padding:8px 14px;border-radius:9px;background:rgba(255,255,255,.17);font-weight:700;font-size:16px}
+.pt{display:flex;justify-content:center}.pt button{padding:12px 4px}.pt i{display:block;width:8px;height:8px;border-radius:4px;background:#b4c0c5;transition:width .3s,background-color .3s}.pt .on i{width:24px;background:#2f8d2a}
+/* hero */
+.hero .plein{height:580px;object-position:79% 0}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,#0d1a2b 72%)}.hero{background:#0d1a2b}
+.hero .bas{position:absolute;z-index:3;inset:auto 0 34px}.hero h1{font-size:39px;padding:0 20px}.hero .bas>p{padding:12px 20px 0;color:#e3ebf2}
+.cam{position:absolute;z-index:4;width:126px;height:98px;border:2px solid #fff;border-radius:3px;box-shadow:0 0 0 5px #1b2126,0 12px 30px rgba(0,0,0,.5);transition:left .6s cubic-bezier(.22,1,.36,1),top .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.cam>div{position:absolute;inset:0;overflow:hidden}.cam span{position:absolute;top:calc(100% + 13px);left:50%;transform:translateX(calc(-50% + var(--d,0px)));padding:6px 12px;border-radius:5px;background:#fff;color:#14232e;font-weight:700;font-size:16px;white-space:nowrap}
+.pm{position:absolute;z-index:5;width:48px;height:48px;margin:-24px 0 0 -24px;display:grid;place-items:center;transition:opacity .3s}.pm i{width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 4px 14px rgba(0,0,0,.4);background:linear-gradient(#fff,#fff) 50%/12px 2px no-repeat,linear-gradient(#fff,#fff) 50%/2px 12px no-repeat,#2b8527}.pm.on{opacity:0}.in .pm{width:76px;height:76px;margin:-38px 0 0 -38px}.in .pm i{width:48px;height:48px;background-size:18px 3px,3px 18px,auto}.in .cam span{font-size:22px;padding:9px 17px}
+.cam img{position:absolute;max-width:none;object-fit:cover;object-position:79% 0;transition:inherit}
+.puces{display:flex;gap:8px;overflow-x:auto;padding:2px 20px;scrollbar-width:none}
+.puces button{flex:none;height:44px;padding:0 16px;border-radius:10px;border:1.5px solid #b4c0c5;font-weight:600}
+.nuit .puces button{border-color:rgba(255,255,255,.4)}.puces .on{background:#fff;border-color:#fff!important;color:#14232e}
+/* besoin */
+.champ{display:flex;align-items:center;justify-content:space-between;height:56px;margin:0 20px;padding:5px 5px 5px 18px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #d9e0e3,0 10px 26px rgba(20,35,46,.1);color:#64747d;font-size:18px}
+.champ i{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#2f8d2a,#1c6a1a);color:#fff;font-style:normal;font-weight:700;font-size:22px}
+.bes{display:flex;flex-direction:column;background:#f4f6f6;padding:84px 0 84px}.bes h2{font-size:33px;padding:0 20px 16px}.bes .puces{padding-block:14px}.bes .puces button{background:#fff}.bes .puces .on{background:#2f8d2a;border-color:#2f8d2a!important;color:#fff}.bes .rail{flex:1;min-height:0}
+/* étapes */
+.eta{display:flex;flex-direction:column;padding:88px 0 84px}.eta h2{font-size:31px;padding:0 20px 20px}.eta .rail{flex:1;min-height:0}
+.eta .carte{background:#f4f6f6;color:#14232e;display:flex;flex-direction:column}.eta .carte:after{display:none}.eta .carte img{position:static;flex:1;min-height:0}.eta .carte>div{position:static;padding:18px 20px 22px;min-height:138px}.eta .carte p{color:#4a5a64}
+.eta .carte h3 span{color:#2b8527}
+/* pros */
+.pro{display:flex;flex-direction:column;background:#0c1722;padding:88px 0 84px}.pro h2{font-size:33px;padding:0 20px 20px}.pro .rail{flex:1;min-height:0}.pro .pt i{background:rgba(255,255,255,.35)}.pro .pt .on i{background:#7fd078}
+/* pied */
+.pied{background:#0c1722;overflow:auto;scrollbar-width:none}.pied .haut{position:relative;height:372px;padding:96px 20px 0}.pied .haut .plein{object-position:50% 30%}.pied .haut:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(9,20,34,.55),rgba(9,20,34,.35) 50%,#0c1722)}
+.pied .haut>div{position:relative;z-index:1}.pied h2{font-size:35px}.pied .num{display:inline-block;margin:14px 0 20px;font:600 34px/1.1 'Source Serif 4',serif;border-bottom:3px solid #62b55c}
+.pied details{margin:0 20px;border-top:1px solid rgba(255,255,255,.18)}.pied summary{display:flex;justify-content:space-between;align-items:center;height:56px;font-weight:700;font-size:18px;list-style:none;cursor:pointer}.pied summary::-webkit-details-marker{display:none}.pied summary:after{content:'+';font-size:26px;font-weight:400;color:#7fd078}.pied [open] summary:after{content:'–'}
+.pied details a{display:flex;align-items:center;min-height:44px;color:#dbe3e8}.pied details{padding-bottom:0}.pied [open]{padding-bottom:10px}
+.pied .fin{margin:0 20px;padding:18px 0 110px;border-top:1px solid rgba(255,255,255,.18);color:#b9c6d2;font-size:15.500px}.pied .fin a{display:inline-flex;align-items:center;min-height:44px;margin-right:20px;color:#dbe3e8;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
+/* tablette */
+.in .s{font-size:20px}.in .tete{height:76px;padding:0 36px}.in .nuit .tete{height:120px;padding-bottom:44px}.in .tete img{height:36px}.in .tete>div{display:flex;align-items:center;gap:28px;font-weight:700}
+.in .hero .plein{height:880px}.in .hero:after{background:linear-gradient(transparent 46%,#0d1a2b 74%)}.in .hero .bas{bottom:48px}.in .hero h1{font-size:72px;padding:0 36px}.in .hero .bas>p{padding:18px 36px 26px;font-size:22px;min-height:77px;max-width:680px}.in .puces{padding-inline:36px;gap:12px}.in .puces button{height:54px;padding:0 24px;font-size:20px}.in .cam{width:230px;height:176px}
+.in .bes{padding:120px 36px 44px}.in .bes h2{font-size:56px;padding:0 0 26px}.in .champ{margin:0;height:72px;font-size:23px;padding:8px 8px 8px 24px}.in .champ i{width:56px;height:56px}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 28px}.grille button{min-height:58px;padding:8px 18px;border-radius:12px;border:1.5px solid #b4c0c5;background:#fff;font-weight:600;font-size:19px;line-height:1.2}.grille .on{background:#2f8d2a;border-color:#2f8d2a;color:#fff}
+.ban{flex:1;min-height:0;display:flex;gap:8px}.ban button{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:14px;color:#fff;background:#0c1722;transition:flex .6s cubic-bezier(.22,1,.36,1)}.ban .on{flex:5}
+.ban img{position:absolute;left:50%;top:0;width:460px;height:100%;object-fit:cover;transform:translateX(-50%)}.ban button:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(9,20,34,.2),rgba(9,20,34,.88))}
+.ban b{position:absolute;z-index:1;left:50%;bottom:24px;writing-mode:vertical-rl;text-orientation:sideways;transform:translateX(-50%) rotate(180deg);font:600 23px/1 'Source Serif 4',serif;white-space:nowrap}.ban .on b{writing-mode:initial;transform:none;left:26px;right:20px;font-size:34px;line-height:1.1;white-space:normal}
+.duo{display:grid;grid-template-columns:1fr 1fr;padding-top:76px}.duo .g{padding:64px 36px;display:flex;flex-direction:column;justify-content:center}.duo h2{font-size:42px;margin-bottom:30px}.duo .g button{display:block;width:100%;padding:18px 0;border-top:1px solid #d3dadc}.duo .g button h3{font-size:30px;color:#5d6d76}.duo .on h3{color:#2b8527!important}.duo .g p{display:none;margin-top:8px;color:#4a5a64}.duo .on p{display:block}
+.duo .d{position:relative;overflow:hidden}.duo .d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}.duo .d .on{opacity:1}
+.in .pied{overflow:hidden}.in .pied .haut{height:620px;padding:170px 36px 0}.in .pied h2{font-size:64px}.in .pied .num{font-size:52px;margin:22px 0 30px}.in .pied .btn{height:60px;font-size:20px;padding:0 28px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:0 36px;padding:32px 0;border-top:1px solid rgba(255,255,255,.18)}.cols a{display:flex;align-items:center;min-height:46px;color:#dbe3e8}.cols b{color:#7fd078}.in .pied .fin{margin:0 36px;font-size:18px;padding-bottom:0}
+@media(max-width:1130px){.vieux{display:none}}@media(max-width:780px){.rang{flex-direction:column;align-items:center}.note{width:auto;padding:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body data-vue="mobile">
+<nav class="tabs"><button data-v="mobile" aria-pressed="true">Mobile</button><button data-v="tablette" aria-pressed="false">Tablette</button></nav>
+<main></main>
+<script>
+const I=n=>`../public/nouveau/${n}`,N='06 15 14 85 08';
+const logo='<img src="../public/logo.svg" alt="ECO2BAT">',tete=`<div class="tete">${logo}<span class="menu"></span></div>`,teteT=`<div class="tete">${logo}<div>${N}<a class="btn">Demander une visite</a><span class="menu"></span></div></div>`;
+const barre='<div class="barre"><a class="btn">Appeler</a><a class="btn">Demander une visite</a></div>';
+const PTS=[['Toiture','La toiture laisse filer la chaleur.',[.65,.37]],['Fenêtres','Les vitrages sont peu performants.',[.599,.5]],['Intérieur','La chaleur part aussi par le plancher.',[.735,.612]],['Porte d’entrée','L’air passe autour de la porte.',[.687,.72]]];
+const BES=[['Je prépare des travaux','Rénovation énergétique','Avant des travaux, on regarde l’existant, vos besoins et ce qui est possible.','lien-renovation.webp'],['Je loue mon appartement','DPE','Pour vendre ou louer un logement, il vous faut un DPE.','lien-dpe.webp'],['Je vends ma maison classée F','Audit énergétique','Pour vendre une maison classée E, F ou G, il faut un audit énergétique.','lien-audit.webp'],['Il y a des courants d’air','Mesures physiques','On vient mesurer sur place, pour compléter le diagnostic.','lien-mesures.webp'],['Ma maison neuve est terminée','Contrôles RT2012','Une maison neuve doit être contrôlée une fois le chantier terminé.','client-chantier.webp'],['Je gère un camping','Économies d’eau et d’énergie','Des diagnostics pour les collectivités et les sites touristiques.','vue-mairie.webp']];
+const ETA=[['Nous recensons','Les isolations et les équipements thermiques en place.','dpe-1.webp'],['Nous modélisons','L’état thermique du logement, tel qu’il est aujourd’hui.','dpe-2.webp'],['Nous proposons','Les améliorations possibles.','dpe-3.webp'],['Nous vous remettons','Un compte rendu au format PDF.','dpe-4.webp']];
+const PRO=[['Copropriétés','Le DPE de l’immeuble, son audit énergétique et les travaux à prévoir.','copro',['DPE','Audit','Rénovation']],['Hôtels, campings, gîtes','Où partent l’eau et l’énergie, et comment en consommer moins.','tourisme',['Eau et énergie']],['Architectes, artisans','L’étanchéité à l’air contrôlée avant la fin du chantier.','chantier',['RT2012','Mesures']],['Notaires, experts','Le DPE et l’audit pour une vente, des mesures pour une expertise.','notaire',['DPE','Audit','Mesures']]];
+const MIS=['Rénovation énergétique','DPE','Audit énergétique','Mesures physiques','Contrôles RT2012','Économies d’eau et d’énergie'];
+const pts=a=>`<div class="pt">${a.map((x,k)=>`<button aria-label="${x[1]||x[0]}" class="${k?'':'on'}"><i></i></button>`).join('')}</div>`;
+const hero=(t,b)=>`<div class="s nuit hero"><img class="plein" src="${I('nuit.webp')}" alt="">${t}${PTS.map(p=>`<button class="pm" aria-label="${p[0]}"><i></i></button>`).join('')}<div class="cam"><div><img src="${I('infrarouge.webp')}" alt=""></div></div><div class="bas"><h1>Voyez par où s’échappe votre énergie.</h1><p>Touchez un point de la maison.</p></div>${b}</div>`;
+const pied=t=>`<div class="s nuit pied">${t}<div class="haut"><img class="plein" src="${I('nuit-m.webp')}" alt=""><div><h2>Parlons de votre bâtiment.</h2><span class="num">${N}</span><br><a class="btn">Écrire à Pierre-Yves</a></div></div>`;
+const legal='<div class="fin"><a>Mentions légales</a><a>Confidentialité</a><a>Gérer les cookies</a><p>© 2026 ECO2BAT, La Ciotat</p></div>';
+const E=[
+['M','Accueil : la maison',['La maison est plus grande et le vide sombre en bas disparaît.','Les quatre points sont directement sur la maison. On en touche un, la caméra s’y déplace.','Aucun autre bouton sur cet écran : la barre du bas n’arrive qu’en descendant.'],'m1',hero(tete,'')],
+['M','De quoi avez-vous besoin ?',['Les bandes écrasées deviennent de grandes cartes qu’on fait glisser.','Toucher une situation amène directement à la bonne carte.','Plus rien n’est caché par les boutons ronds.'],'m2',`<div class="s bes">${tete}<h2>De quoi <span style="white-space:nowrap">avez-vous</span> besoin&nbsp;?</h2><div class="champ">J’ai froid chez moi<i>→</i></div><div class="puces">${BES.map((b,k)=>`<button class="${k?'':'on'}">${b[0]}</button>`).join('')}</div><div class="rail">${BES.map(b=>`<div class="carte"><img src="${I(b[3])}" alt=""><div><h3>${b[1]}</h3><p>${b[2]}</p><div class="go"><a>Voir la page</a></div></div></div>`).join('')}</div>${barre}</div>`],
+['M','Pages mission : les étapes',['Aujourd’hui, le défilement reste bloqué pendant plusieurs écrans.','Ici, on fait glisser les étapes, ou on continue à descendre si on veut.'],'m3',`<div class="s eta">${tete}<h2>Ce que comprend un DPE</h2><div class="rail">${ETA.map((e,k)=>`<div class="carte"><img src="${I(e[2])}" alt=""><div><h3><span>${k+1}.</span> ${e[0]}</h3><p>${e[1]}</p></div></div>`).join('')}</div>${pts(ETA)}${barre}</div>`],
+['M','Les professionnels',['Un seul écran au lieu d’un écran et demi.','Les liens vers les missions deviennent de vrais boutons, faciles à toucher.'],'m4',`<div class="s nuit pro">${tete}<h2>Nous travaillons aussi avec les professionnels.</h2><div class="rail">${PRO.map(p=>`<div class="carte"><img src="${I('client-'+p[2]+'.webp')}" alt=""><div><h3>${p[0]}</h3><p>${p[1]}</p><div class="go">${p[3].map(m=>`<a>${m}</a>`).join('')}</div></div></div>`).join('')}</div>${pts(PRO)}${barre}</div>`],
+['M','Le footer',['Les textes passent d’environ 13 px à 17 px, et chaque lien fait la taille d’un doigt.','Les missions et les coordonnées se déplient.','Le bouton cookies devient un simple lien en bas de page.'],'m5',pied(tete)+`<details><summary>Nos missions</summary>${MIS.map(m=>`<a>${m}</a>`).join('')}</details><details open><summary>Nous trouver</summary><a>contact@eco2bat.fr</a><a>297 chemin Notre-Dame de la Garde, 13600 La Ciotat</a></details><details><summary>Qui sommes-nous</summary><a>Pierre-Yves Venaille, fondateur en 2008</a></details>${legal}</div>`+barre.replace('barre"','barre" style="background:rgba(12,23,34,.94);box-shadow:none"')],
+['T','Accueil : la maison',['La photo prend presque tout l’écran, avec les quatre points sur la maison.','Le titre est à la taille d’une tablette.','Le téléphone revient dans le header.'],'t1',hero(teteT,'')],
+['T','De quoi avez-vous besoin ?',['Les six situations sont toutes visibles, sans ligne à faire glisser.','On retrouve les bandes verticales de l’ordinateur, à toucher.'],'t2',`<div class="s bes">${teteT}<h2>De quoi <span style="white-space:nowrap">avez-vous</span> besoin&nbsp;?</h2><div class="champ">J’ai froid chez moi<i>→</i></div><div class="grille">${BES.map((b,k)=>`<button class="${k?'':'on'}">${b[0]}</button>`).join('')}</div><div class="ban">${BES.map((b,k)=>`<button class="${k?'':'on'}"><img src="${I(b[3])}" alt=""><b>${b[1]}</b></button>`).join('')}</div></div>`],
+['T','Pages mission : les étapes',['Texte à gauche et photo à droite, comme sur ordinateur.','On touche une étape pour la voir, le défilement n’est plus bloqué.'],'t3',`<div class="s">${teteT}<div class="s duo" style="z-index:0"><div class="g"><h2>Ce que comprend un DPE</h2>${ETA.map((e,k)=>`<button class="${k?'':'on'}"><h3>${e[0]}</h3><p>${e[1]}</p></button>`).join('')}</div><div class="d">${ETA.map((e,k)=>`<img class="${k?'':'on'}" src="${I(e[2])}" alt="">`).join('')}</div></div></div>`],
+['T','Le footer',['Deux colonnes bien lisibles, avec des liens assez grands pour le doigt.','Le contact garde toute la largeur en haut.'],'t4',pied(teteT)+`<div class="cols"><div><b>Nos missions</b>${MIS.map(m=>`<a>${m}</a>`).join('')}</div><div><b>Nous trouver</b><a>${N}</a><a>contact@eco2bat.fr</a><a>297 chemin Notre-Dame de la Garde,<br>13600 La Ciotat</a></div></div>${legal}</div>`]];
+document.querySelector('main').innerHTML=E.map(([v,t,l,a,h])=>{const c=v==='M'?'tel':'tab';return `<section class="rang ${v}"><div class="note"><h2>${t}</h2><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="ap vieux"><b>Avant</b><div class="${c}"><img src="img/responsive/${a}.jpg" alt="Version actuelle"></div></div><div class="ap neuf"><b>Après</b><div class="${c}">${v==='M'?h:`<div class="in">${h}</div>`}</div></div></section>`}).join('');
+const un=(l,k)=>l.forEach((x,i)=>x.classList.toggle('on',i===k)),tous=(r,s)=>[...r.querySelectorAll(s)];
+// caméra : la photo infrarouge est calée sur la photo de fond
+document.querySelectorAll('.hero').forEach(h=>{const c=h.querySelector('.cam'),m=c.querySelector('img'),f=h.querySelector('.plein'),B=tous(h,'.pm'),p=h.querySelector('.bas>p');let k=0;
+const go=n=>{k=n;const W=f.offsetWidth,H=f.offsetHeight,L=H*f.naturalWidth/f.naturalHeight||H*16/9,x=PTS[k][2][0]*L+(W-L)*.79-c.offsetWidth/2,y=PTS[k][2][1]*H-c.offsetHeight/2;B.forEach((b,i)=>b.style.cssText=`left:${PTS[i][2][0]*L+(W-L)*.79}px;top:${PTS[i][2][1]*H}px`);c.style.cssText=`left:${x}px;top:${y}px`;m.style.cssText=`width:${W}px;height:${H}px;left:${-x-2}px;top:${-y-2}px`;if(h.touche)p.textContent=PTS[k][1];un(B,k)};
+B.forEach((b,i)=>b.onclick=()=>{h.touche=1;go(i)});h.go=()=>go(k);go(0);f.onload=()=>go(k)});
+// rails : pastilles ou situations, liées à la carte visible
+document.querySelectorAll('.rail').forEach(r=>{const P=r.parentNode,B=tous(P,'.pt button, .puces button'),C=[...r.children];let t;
+B.forEach((b,i)=>b.onclick=()=>r.scrollTo({left:C[i].offsetLeft-20,behavior:'smooth'}));
+r.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{let k=0;C.forEach((c,i)=>{if(Math.abs(c.offsetLeft-20-r.scrollLeft)<Math.abs(C[k].offsetLeft-20-r.scrollLeft))k=i});if(r.scrollLeft+r.clientWidth>r.scrollWidth-4)k=C.length-1;un(B,k);const z=B[k].parentNode;z.scrollTo({left:B[k].offsetLeft-20,behavior:'smooth'})},60)},{passive:true})});
+{const s=document.querySelector('.in .bes'),A=tous(s,'.grille button'),B=tous(s,'.ban button');[A,B].forEach(L=>L.forEach((b,i)=>b.onclick=()=>{un(A,i);un(B,i)}))}
+{const s=document.querySelector('.duo'),A=tous(s,'.g button'),B=tous(s,'.d img');A.forEach((b,i)=>b.onclick=()=>{un(A,i);un(B,i)})}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.body.dataset.vue=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));scrollTo({top:0,behavior:'instant'});document.querySelectorAll('.hero').forEach(h=>h.go())});
+</script></body></html>

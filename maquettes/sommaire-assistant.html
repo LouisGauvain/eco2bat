@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sommaire ECO2BAT : assistant et bandes photo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{font:18px/1.5 'Source Sans 3',system-ui,sans-serif;color:#14232e;background:#f4f6f6}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #62b55c;outline-offset:3px}
+h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(36px,4.2vw,60px)}
+.tabs{position:sticky;z-index:50;top:0;height:60px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0a1420;color:#b9c6d2}
+.tabs a{padding:8px 18px;border-radius:8px;font-weight:600;white-space:nowrap}
+.tabs a.on{background:#fff;color:#14232e}
+section{min-height:calc(100svh - 60px);padding:56px 0;border-bottom:12px solid #0a1420}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+
+/* bandes */
+.bandes{display:flex;gap:8px;height:min(500px,54svh)}
+.bandes a{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:12px;color:#fff;background:#0c1722;transition:flex .7s cubic-bezier(.22,1,.36,1)}
+.bandes a.on{flex:4.6}
+.bandes img{position:absolute;left:50%;top:0;width:540px;height:100%;object-fit:cover;transform:translateX(-50%)}
+.bandes a:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(9,20,34,.88));transition:background-color .4s}
+.bandes a:not(.on):after{background-color:rgba(9,20,34,.34)}
+.bandes.choisi a:not(.on):after{background-color:rgba(9,20,34,.62)}
+.bandes b,.bandes div{position:absolute;z-index:1;transition:opacity .25s}
+.bandes b{left:50%;bottom:22px;writing-mode:vertical-rl;text-orientation:sideways;transform:translateX(-50%) rotate(180deg);font:600 21px/1 'Source Serif 4',Georgia,serif;white-space:nowrap}
+.bandes div{left:26px;bottom:24px;width:400px;opacity:0}
+.bandes h3{font-size:34px}.bandes p{margin-top:8px;color:#e3ebf2}
+.bandes span{display:inline-block;margin-top:12px;font-weight:700;border-bottom:2px solid}
+.bandes .on b{opacity:0}.bandes .on div{opacity:1;transition-delay:.3s}
+
+/* champ */
+.champ{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 8px 8px 26px;box-shadow:0 1px 0 #dfe5e7,0 18px 44px rgba(20,35,46,.13);transition:box-shadow .3s}
+.champ:focus-within{box-shadow:0 0 0 2px #2f8d2a,0 18px 44px rgba(20,35,46,.16)}
+.champ input{flex:1;min-width:0;outline:0}
+.champ input::placeholder{color:#64747d;opacity:1}
+.champ button{flex:none;width:52px;height:52px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#2f8d2a,#1c6a1a);transition:transform .25s}
+.champ button:hover{transform:scale(1.05)}
+
+/* A. grand champ au-dessus des bandes */
+.a .haut{display:grid;grid-template-columns:auto 1fr;gap:20px 56px;align-items:center;margin-bottom:34px}
+.a .champ{font-size:22px}
+.a .sous{grid-column:2;min-height:58px;padding-left:26px}
+.ex{display:flex;flex-wrap:wrap;gap:4px 22px;color:#4a5a64}
+.ex button{padding:3px 0;font-weight:600;color:#14232e;border-bottom:1px solid #aebbc0;transition:border-color .2s,color .2s}
+.ex button:hover{color:#2b8527;border-color:#2b8527}
+.dit{animation:monte .5s cubic-bezier(.22,1,.36,1)}
+.dit a{font-weight:700;color:#2b8527;border-bottom:2px solid}
+@keyframes monte{from{opacity:0;transform:translateY(8px)}}
+
+/* B. conversation à côté des bandes */
+.b .duo{display:grid;grid-template-columns:430px 1fr;gap:28px;margin-top:34px}
+.b .bandes,.conv{height:min(600px,64svh)}
+.conv{display:flex;flex-direction:column}
+.fil{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px 4px 18px 0;scrollbar-width:thin}
+.fil>:first-child{margin-top:auto}
+.msg{max-width:88%;padding:13px 18px;border-radius:18px;line-height:1.42;animation:monte .4s cubic-bezier(.22,1,.36,1)}
+.msg.eux{align-self:start;background:#fff;border-bottom-left-radius:5px;box-shadow:0 4px 16px rgba(20,35,46,.07)}
+.msg.moi{align-self:end;background:#14304a;color:#fff;border-bottom-right-radius:5px}
+.msg a{display:table;margin-top:8px;font-weight:700;color:#2b8527;border-bottom:2px solid}
+.pts{display:flex;gap:5px;padding:18px}
+.pts i{width:7px;height:7px;border-radius:50%;background:#8a989f;animation:pt 1s infinite}
+.pts i:nth-child(2){animation-delay:.15s}.pts i:nth-child(3){animation-delay:.3s}
+@keyframes pt{50%{opacity:.25}}
+.rapide{display:flex;flex-wrap:wrap;gap:8px}
+.rapide button{padding:8px 14px;border-radius:12px;border:1px solid #bfcacf;font-weight:600;font-size:16.5px;transition:border-color .2s,color .2s}
+.rapide button:hover{border-color:#2b8527;color:#2b8527}
+.b .bandes b{font-size:19px}.b .bandes div{width:300px}.b .bandes h3{font-size:30px}
+
+@media(max-width:1000px){.a .haut{grid-template-columns:1fr}.a .sous{grid-column:1}.b .duo{grid-template-columns:1fr}.b .conv{height:430px}}
+@media(max-width:860px){
+.tabs a{padding:7px 12px;font-size:16px}
+.wrap{width:calc(100% - 40px)}section{padding:44px 0}
+.a .haut{gap:18px;margin-bottom:22px}.a .champ{font-size:18px;padding-left:18px}.a .sous{padding-left:0}
+.bandes,.b .bandes{flex-direction:column;height:610px}.bandes img{width:100%}
+.bandes b,.b .bandes b{writing-mode:initial;transform:none;left:18px;bottom:auto;top:calc(50% - 11px);font-size:21px}
+.bandes div,.b .bandes div{left:18px;right:18px;bottom:16px;width:auto}.bandes h3,.b .bandes h3{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<nav class="tabs" aria-label="Présentations"><a href="#a">A. Grand champ</a><a href="#b">B. Conversation</a></nav>
+
+<section id="a" class="a"><div class="wrap">
+  <div class="haut">
+    <h2>De quoi<br>avez-vous besoin&nbsp;?</h2>
+    <form class="champ"><input aria-label="Votre besoin" autocomplete="off"><button aria-label="Trouver"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h16M12.5 4.500 19 11l-6.500 6.500"/></svg></button></form>
+    <div class="sous" aria-live="polite"></div>
+  </div>
+  <div class="bandes"></div>
+</div></section>
+
+<section id="b" class="b"><div class="wrap">
+  <h2>Dites-nous ce qu’il vous faut.</h2>
+  <div class="duo">
+    <div class="conv"><div class="fil" aria-live="polite"></div>
+    <form class="champ"><input aria-label="Votre message" placeholder="Écrivez votre besoin" autocomplete="off"><button aria-label="Envoyer"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19V3M4.500 9.500 11 3l6.500 6.500"/></svg></button></form></div>
+    <div class="bandes"></div>
+  </div>
+</div></section>
+
+<script>
+// titre, situation, photo, réponse, mots (début de mot → poids), expressions
+const P=[
+['Rénovation énergétique','Vous achetez, ou vous préparez des travaux.','lien-renovation','Avant des travaux, on regarde l’existant, vos besoins et ce qui est possible.',{chauffe:3,travaux:3,renov:3,isol:3,chauff:2,chaudiere:3,radiateur:2,fenetre:2,vitrage:2,toit:2,comble:3,froid:2,facture:2,econom:1,aide:2,maprime:3,prime:2,ravalement:3,achet:2,achat:2,pompe:2,refaire:2,amelior:2}],
+['DPE','Vous vendez ou vous louez un logement.','lien-dpe','Pour vendre ou louer un logement, il vous faut un DPE.',{dpe:5,diagnostic:2,lou:3,locat:3,vend:2,vente:2,appart:1,immeuble:1,copro:1,etiquette:2}],
+['Audit énergétique','Vous vendez une maison classée E, F ou G.','lien-audit','Pour vendre une maison classée E, F ou G, il faut un audit énergétique.',{audit:5,passoire:4},[/\b(classe\w*|etiquette|lettre|dpe|en) (en )?[efg]\b/,6]],
+['Mesures physiques','Vous voulez compléter un diagnostic par des mesures sur place.','lien-mesures','On vient mesurer sur place, pour compléter le diagnostic.',{mesur:4,infiltr:4,camera:4,infrarouge:4,thermographi:4,soufflante:4,etanche:3,humid:3},[/(courant|fuite|entree)s? d.?air/,5]],
+['Contrôles RT2012','Le chantier de votre maison neuve est terminé.','client-chantier','Une maison individuelle neuve doit être contrôlée une fois le chantier terminé.',{rt2012:6,rt:3,neuf:3,neuve:4,constru:4,chantier:3,attestation:3,permis:3}],
+['Économies d’eau et d’énergie','Vous gérez les bâtiments d’une collectivité ou un site touristique.','vue-mairie','Nous réalisons des diagnostics eau et énergie pour les collectivités et les sites touristiques.',{eau:3,mairie:5,maire:5,commune:4,collectiv:5,hotel:5,camping:5,gite:4,touris:5,ecole:4,patrimoine:4,public:4}],
+['Qui sommes-nous','Vous voulez savoir à qui vous aurez affaire.','pierre-yves','Pierre-Yves Venaille, ingénieur Arts et Métiers, a fondé ECO2BAT en 2008.',{pierre:4,venaille:5,parcours:3,experience:3},[/\bqui (etes|est|sommes)|(etes|est) qui/,6]]];
+const net=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').replace(/rt ?2012/g,'rt2012');
+function trouver(t){
+  t=net(t);const mots=t.split(/[^a-z0-9]+/);
+  const n=P.map(([,,,,m,x])=>Object.entries(m).reduce((s,[d,v])=>s+(mots.some(w=>d.length<4&&d!=='lou'?w===d:w.startsWith(d))?v:0),0)+(x&&x[0].test(t)?x[1]:0));
+  const k=n.indexOf(Math.max(...n));return n[k]>1?k:-1;
+}
+const PERDU='Je ne suis pas sûr de comprendre. Dites-m’en un peu plus, ou appelez-nous au 06 15 14 85 08.';
+const EX=['Je vends ma maison classée F','J’ai froid chez moi','Ma maison neuve est terminée','Je gère un camping'];
+const src=n=>`../public/nouveau/${n}.${n==='pierre-yves'?'jpg':'webp'}`,el=(t,c,x='')=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
+const lien=k=>{const a=el('a','','Voir la page «\u00a0'+P[k][0]+'\u00a0»');a.href='#';return a};
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function bandes(zone){
+  zone.innerHTML=P.map(([t,x,i],k)=>`<a href="#" class="${k?'':'on'}"><img src="${src(i)}" alt=""><b aria-hidden="true">${t}</b><div><h3>${t}</h3><p>${x}</p><span>Voir la page</span></div></a>`).join('');
+  const B=[...zone.children],ouvrir=k=>B.forEach((x,i)=>x.classList.toggle('on',i===k));
+  B.forEach((b,k)=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){zone.classList.remove('choisi');ouvrir(k)}});b.addEventListener('focus',()=>ouvrir(k))});
+  return k=>{zone.classList.add('choisi');ouvrir(k)};
+}
+
+// A
+{const S=document.querySelector('.a'),f=S.querySelector('form'),i=f.querySelector('input'),s=S.querySelector('.sous'),ouvrir=bandes(S.querySelector('.bandes'));
+const exemples=()=>{const d=el('div','ex','Par exemple :');EX.slice(1).forEach(x=>{const b=el('button','',x);b.type='button';b.onclick=()=>{i.value=x;repondre()};d.append(b)});s.replaceChildren(d)};
+const repondre=()=>{if(!i.value.trim())return exemples();const k=trouver(i.value),p=el('p','dit',k<0?PERDU:P[k][3]+' ');if(k>=0){p.append(lien(k));ouvrir(k)}s.replaceChildren(p)};
+f.onsubmit=e=>{e.preventDefault();repondre()};i.oninput=()=>{if(!i.value)exemples()};exemples();
+// l'exemple s'écrit tout seul tant que le champ est vide
+let n=0,c=0;if(calme)i.placeholder=EX[0];else(function ecrire(){const t=EX[n];i.placeholder=t.slice(0,c)||'\u00a0';if(c++<t.length)return setTimeout(ecrire,48);c=0;n=(n+1)%EX.length;setTimeout(ecrire,2400)})()}
+
+// B
+{const S=document.querySelector('.b'),f=S.querySelector('form'),i=f.querySelector('input'),fil=S.querySelector('.fil'),ouvrir=bandes(S.querySelector('.bandes'));
+const poser=e=>{fil.append(e);fil.scrollTop=fil.scrollHeight;return e};
+poser(el('p','msg eux','Bonjour ! Racontez-moi votre situation, je vous montre la bonne page.'));
+const r=el('div','rapide');EX.forEach(x=>{const b=el('button','',x);b.type='button';b.onclick=()=>dire(x);r.append(b)});poser(r);
+function dire(t){r.remove();poser(el('p','msg moi',t));const a=el('div','msg eux pts');a.append(el('i',''),el('i',''),el('i',''));poser(a);
+setTimeout(()=>{a.remove();const k=trouver(t),m=el('p','msg eux',k<0?PERDU:P[k][3]);if(k>=0){m.append(lien(k));ouvrir(k)}poser(m)},calme?0:650)}
+f.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(t){i.value='';dire(t)}}}
+
+document.addEventListener('click',e=>{if(e.target.closest('section a'))e.preventDefault()});
+const N=[...document.querySelectorAll('.tabs a')],Z=[...document.querySelectorAll('section')];
+const suivre=()=>{const k=Z[1].getBoundingClientRect().top<innerHeight/2?1:0;N.forEach((n,i)=>n.classList.toggle('on',i===k))};
+addEventListener('scroll',suivre,{passive:true});suivre();
+</script></body></html>
