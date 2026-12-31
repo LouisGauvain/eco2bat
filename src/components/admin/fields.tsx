@@ -171,7 +171,8 @@ export function ItemControls({
 }: {
   onUp?: () => void;
   onDown?: () => void;
-  onRemove: () => void;
+  /** Absent : suppression impossible, le bouton est grisé. */
+  onRemove?: () => void;
   label: string;
 }) {
   return (
@@ -182,7 +183,7 @@ export function ItemControls({
       <IconButton onClick={onDown} label={`Descendre ${label}`} disabled={!onDown}>
         ↓
       </IconButton>
-      <IconButton onClick={onRemove} label={`Supprimer ${label}`} tone="danger">
+      <IconButton onClick={onRemove} label={`Supprimer ${label}`} disabled={!onRemove} tone="danger">
         ✕
       </IconButton>
     </div>

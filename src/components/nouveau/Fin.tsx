@@ -1,20 +1,27 @@
-/* eslint-disable @next/next/no-img-element -- images déjà dimensionnées, servies telles quelles */
+'use client';
+
+import type { ContenuCommun } from '@/content/nouveau-contenu';
+import { useContenu } from '@/lib/nouveau-live';
+
+import { Photo } from './Photo';
 import { Pied } from './Pied';
 import { Telephone } from './Telephone';
 
-/** Dernier écran : photo, invitation à prendre contact et pied de page. */
-export function Fin({ titre, texte, bouton }: { titre: string; texte: string; bouton: string }) {
+/** Dernier écran, identique sur toutes les pages : photo, invitation à prendre contact et pied de page. */
+export function Fin({ commun }: { commun: ContenuCommun }) {
+  const { fin } = useContenu('commun', commun);
   return (
     <div className="bout" id="parler" data-nuit>
       <section className="fin">
-        <img src="/nouveau/nuit.webp" alt="" loading="lazy" />
+        <Photo photo={fin.photo} loading="lazy" />
         <div className="wrap">
-          <h2 className={titre.startsWith('«') ? 'long' : undefined}>{titre}</h2>
+          <h2>{fin.titre}</h2>
+          <span className="nom">{fin.nom}</span>
           <Telephone className="tel" />
-          <p>{texte}</p>
+          <p>{fin.texte}</p>
           {/* `#contact` ouvre le formulaire (ContactWidget). */}
           <a className="btn" href="#contact">
-            {bouton}
+            {fin.bouton}
           </a>
         </div>
       </section>

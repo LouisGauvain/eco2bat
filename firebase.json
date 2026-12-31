@@ -95,6 +95,12 @@
         "type": 301
       }
     ],
+    "rewrites": [
+      {
+        "regex": "^/nouveau/[^.]*$",
+        "destination": "/nouveau/introuvable/index.html"
+      }
+    ],
     "headers": [
       {
         "source": "**",

@@ -2,14 +2,9 @@ import type { SeedPage } from '../types';
 import { site } from '../site';
 
 /**
- * Pages légales — à créer.
- * L'ancien site n'avait ni mentions légales, ni politique de confidentialité,
- * ni information RGPD : obligation LCEN et RGPD non remplie, risque direct
- * pour le client. Ces deux pages sont bloquantes pour la mise en ligne.
- *
- * Les textes ci-dessous sont une trame de travail, pas un document validé.
- * Les champs entre crochets doivent être renseignés avec les informations
- * réelles avant publication.
+ * Pages légales. Les informations de l'éditeur et de l'assurance ont été fournies
+ * par le client. La nouvelle version du site (`/nouveau/`) lit ces textes ici ; le
+ * site actuel affiche ceux du back-office, dont ce fichier n'est que l'origine.
  */
 
 const address = `${site.address.street}, ${site.address.postalCode} ${site.address.city}`;
@@ -32,23 +27,19 @@ export const mentionsLegales: SeedPage = {
   },
   blocks: [
     {
-      type: 'callout',
-      tone: 'warning',
-      title: 'Trame à compléter avant mise en ligne',
-      text: "Renseigner l'assurance professionnelle (champs entre crochets) à partir de l'attestation du client, et faire relire l'ensemble par le client. Cette page conditionne la conformité LCEN du site.",
-    },
-    {
       type: 'section',
       title: 'Éditeur du site',
       body: [
         {
           list: [
-            `Entreprise : ${editor}`,
+            `Dénomination : ${site.owner.name}`,
             `Nom commercial : ${site.name}`,
-            'Forme juridique : entreprise individuelle',
+            'Forme juridique : Entreprise Individuelle (personne physique)',
             `Siège social : ${address}`,
-            'SIRET : 507 914 612 00035',
-            'Numéro de TVA intracommunautaire : FR45 507914612',
+            'SIRET : 507 914 612 00035 — RNE 507 914 612',
+            'Code NAF / APE : 7120B (Analyses, essais et inspections techniques)',
+            'Numéro de TVA intracommunautaire : FR45 507 914 612',
+            'Capital social : SANS',
             `Directeur de la publication : ${site.owner.name}`,
             `Téléphone : ${site.contact.phone}`,
             `Courriel : ${site.contact.email}`,
@@ -60,7 +51,7 @@ export const mentionsLegales: SeedPage = {
       type: 'section',
       title: 'Assurance professionnelle',
       body: [
-        'Responsabilité civile professionnelle souscrite auprès de [assureur], police n° [numéro]. Couverture géographique : [à compléter].',
+        'Responsabilité civile professionnelle souscrite auprès de EUROMAF, police n° 7008923/S. Couverture géographique : France.',
       ],
     },
     {
@@ -102,12 +93,6 @@ export const politiqueConfidentialite: SeedPage = {
       'Données personnelles collectées sur eco2bat.fr, finalités, durées de conservation et exercice de vos droits.',
   },
   blocks: [
-    {
-      type: 'callout',
-      tone: 'warning',
-      title: 'Trame à compléter et à faire valider',
-      text: "Ce texte décrit le traitement réellement mis en œuvre par le site (formulaire de contact stocké dans Firebase). Il doit être relu et validé par le client, et mis à jour si un outil de mesure d'audience est ajouté.",
-    },
     {
       type: 'section',
       title: 'Responsable de traitement',

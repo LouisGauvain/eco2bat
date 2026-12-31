@@ -18,7 +18,7 @@ import { setAdminHint } from '@/lib/public-store';
  * authentifié vaut « c'est le gérant ». Une session expirée efface l'indice
  * posé à la connexion : la visite suivante ne rechargera plus ces outils.
  */
-function useIsAdmin(): boolean {
+export function useIsAdmin(): boolean {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(

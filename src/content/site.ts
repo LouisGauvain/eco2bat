@@ -61,11 +61,11 @@ export const site = {
    */
   sameAs: [] as string[],
   /**
-   * Périmètre géographique — seule zone que le client revendique lui-même
-   * (« Économies Eau & Énergie — PACA »). Toute précision par département est
-   * un arbitrage à lui demander : ne rien ajouter ici sans son accord.
+   * Zone d'intervention, reprise dans les données structurées. À la demande du
+   * client : les Bouches-du-Rhône et les départements voisins, en plus de PACA.
+   * Ne rien ajouter ici sans son accord.
    */
-  serviceArea: ["Provence-Alpes-Côte d'Azur"],
+  serviceArea: ['Bouches-du-Rhône', 'Var', 'Vaucluse', 'Gard', "Provence-Alpes-Côte d'Azur"],
   /**
    * Délai de réponse annoncé sur la page Contact. Vide tant que le client ne
    * l'a pas fixé lui-même : c'est un engagement pris devant le visiteur, et

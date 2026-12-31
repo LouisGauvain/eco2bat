@@ -52,7 +52,10 @@ export const held = (sec, n, step) => {
     if (shut) open();
     const R = run();
     if (R < 200) return false;
-    scrollTo({ top: top() + scrollY + (p / n) * R, behavior: 'instant' });
+    // déjà figée à l'écran, rien ne bouge : on y va d'un coup. Sinon la page glisse jusqu'à elle.
+    const figee = top() <= 0 && -top() <= R;
+    const doux = !figee && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: top() + scrollY + (p / n) * R, behavior: doux ? 'smooth' : 'instant' });
     return true;
   };
 };

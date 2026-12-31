@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { btnPrimary, btnSecondary, card } from '@/components/layout/ui';
+import { usePolitique } from '@/lib/use-politique';
 
 /**
  * Bandeau de consentement : tout accepter, tout refuser, ou choisir finalité
@@ -79,6 +80,7 @@ export function CookieBanner({
   /** Un outil publicitaire est configuré. */
   marketing?: boolean;
 }) {
+  const politique = usePolitique();
   const categories = CATEGORIES.filter(
     (category) => category.id === 'newsletter' || (category.id === 'analytics' ? analytics : marketing),
   );
@@ -128,9 +130,17 @@ export function CookieBanner({
         onClick={reopen}
         aria-label="Gérer mes cookies et données personnelles"
         title="Gérer mes cookies"
-        className={`${card} fixed bottom-4 left-4 z-50 flex h-11 w-11 items-center justify-center text-ink-600 shadow-md transition hover:border-leaf-600 hover:text-leaf-600`}
+        className={`${card} cookies-rond fixed bottom-4 left-4 z-50 flex h-11 w-11 items-center justify-center shadow-md transition hover:border-leaf-600`}
       >
-        <Cookie size={20} strokeWidth={1.75} aria-hidden="true" />
+        {/* Tracé dans le dégradé du logo (`.tint-logo`), en repère d'icône : 24 × 24. */}
+        <svg width="0" height="0" className="absolute" aria-hidden="true">
+          <linearGradient id="vert-logo" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
+            <stop stopColor="#4bb345" />
+            <stop offset="0.45" stopColor="#379e32" />
+            <stop offset="1" stopColor="#2b8527" />
+          </linearGradient>
+        </svg>
+        <Cookie size={22} strokeWidth={2} stroke="url(#vert-logo)" aria-hidden="true" />
       </button>
     );
   }
@@ -141,7 +151,7 @@ export function CookieBanner({
     <div
       role="dialog"
       aria-label="Cookies et données personnelles"
-      className={`${card} fixed bottom-24 left-4 z-50 w-[calc(100%-2rem)] max-w-sm p-5 shadow-lg sm:bottom-4`}
+      className={`${card} cookies-carte fixed bottom-24 left-4 z-50 w-[calc(100%-2rem)] max-w-sm p-5 shadow-lg sm:bottom-4`}
     >
       <p className="text-sm leading-relaxed text-ink-700">
         {analytics || marketing
@@ -151,7 +161,7 @@ export function CookieBanner({
         Si vous nous contactez, nous pouvons aussi conserver votre e-mail pour vous
         envoyer nos actualités : à vous de choisir.{' '}
         <Link
-          href="/politique-de-confidentialite"
+          href={politique}
           className="underline underline-offset-2 hover:text-leaf-600"
         >
           En savoir plus

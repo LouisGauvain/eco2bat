@@ -17,10 +17,24 @@ const EditOverlay = dynamic(
   { ssr: false },
 );
 
-export function EditOverlayLoader() {
+const EditeurNouveau = dynamic(
+  () => import('./EditeurNouveau').then((module) => module.EditeurNouveau),
+  { ssr: false },
+);
+
+function useEnabled(): boolean {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => setEnabled(hasAdminHint()), []);
 
-  return enabled ? <EditOverlay /> : null;
+  return enabled;
+}
+
+export function EditOverlayLoader() {
+  return useEnabled() ? <EditOverlay /> : null;
+}
+
+/** La même chose sur la nouvelle version du site (`/nouveau/`). */
+export function EditeurNouveauLoader() {
+  return useEnabled() ? <EditeurNouveau /> : null;
 }

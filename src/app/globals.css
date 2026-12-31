@@ -132,43 +132,150 @@ h4 {
   animation-delay: var(--rise-delay, 0s);
 }
 
+/* Vert du logo (#379e32), en dégradé : bulle de contact et en-tête de son panneau.
+   Le tracé du bouton cookies reprend les mêmes teintes (CookieBanner). */
+.tint-logo {
+  background: linear-gradient(135deg, #4bb345, #379e32 45%, #2b8527);
+}
+
 /*
- * Ouverture du widget de contact : le panneau jaillit du coin où se trouve le
- * bouton « Parlons de votre projet ».
+ * Widget de contact. La bulle déplie son libellé au survol ; à l'ouverture, le
+ * panneau se découpe depuis la place de la bulle (même coin, même rayon) et
+ * grandit. La fermeture rejoue le trajet à l'envers, un peu plus vite.
  */
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.72);
-    filter: blur(6px);
+.contact-bubble,
+.contact-bubble:focus-visible {
+  border-radius: 28px;
+}
+
+.contact-bubble {
+  display: inline-flex;
+  align-items: center;
+  height: 56px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(30, 95, 27, 0.35);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s,
+    opacity 0.2s 0.22s;
+}
+
+.contact-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s;
+}
+
+.contact-label > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 22px;
+}
+
+.contact-bubble:focus-visible .contact-label {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .contact-bubble:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(30, 95, 27, 0.45);
   }
-  60% {
-    filter: blur(0);
-  }
-  to {
+
+  .contact-bubble:hover .contact-label {
+    grid-template-columns: 1fr;
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
   }
 }
 
-.pop-in {
-  transform-origin: bottom right;
-  animation: pop-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+.contact-bubble[data-open='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
 }
 
-/* Voile derrière le widget, en fondu. */
-@keyframes fade-in {
-  from {
+.contact-veil {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s ease-out,
+    visibility 0.35s;
+}
+
+.contact-veil[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Mobile : le panneau monte du bas de l'écran. */
+.contact-panel {
+  visibility: hidden;
+  transform: translateY(105%);
+  transition:
+    transform 0.34s cubic-bezier(0.5, 0, 0.2, 1),
+    visibility 0.34s;
+}
+
+.contact-panel[data-open='true'] {
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+.contact-body {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.15s,
+    transform 0.3s;
+}
+
+[data-open='true'] > .contact-body {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s 0.16s,
+    transform 0.55s 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 40rem) {
+  .contact-panel {
+    transform: none;
+    clip-path: inset(calc(100% - 56px) 0 0 calc(100% - 56px) round 28px);
+    transition:
+      clip-path 0.36s cubic-bezier(0.5, 0, 0.2, 1),
+      visibility 0.36s;
+  }
+
+  .contact-panel[data-open='true'] {
+    clip-path: inset(0 0 0 0 round 28px);
+    transition:
+      clip-path 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+
+  /* Le vert de la bulle s'efface pour laisser place au formulaire. */
+  .contact-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: #379e32;
+    transition: opacity 0.22s 0.1s;
+  }
+
+  .contact-panel[data-open='true']::after {
     opacity: 0;
+    transition: opacity 0.3s 0.04s;
   }
-  to {
-    opacity: 1;
-  }
-}
-
-.fade-in {
-  animation: fade-in 0.4s ease-out both;
 }
 
 /*

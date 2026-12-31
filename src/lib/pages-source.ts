@@ -29,7 +29,7 @@ const APP_NAME = 'build';
 
 let db: Firestore | undefined;
 
-function getBuildDb(): Firestore {
+export function getBuildDb(): Firestore {
   if (db) return db;
 
   const app =

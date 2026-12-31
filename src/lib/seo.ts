@@ -59,6 +59,18 @@ export function metadataFor(page: Page): Metadata {
   };
 }
 
+/** Métadonnées d'une page de la nouvelle version ; `chemin` part de la racine du site. */
+export function metadonnees(title: string, description: string, chemin: string): Metadata {
+  const url = `${siteUrl}${chemin}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'website', locale: 'fr_FR', siteName: site.name, url, title, description, images: [ogImage] },
+    twitter: { card: 'summary_large_image', title, description, images: [ogImage.url] },
+  };
+}
+
 /** Adresse absolue en 1200×630 ; un fichier de `public/` est servi tel quel. */
 function shareImageUrl(url: string): string {
   if (url.startsWith('/')) return `${siteUrl}${url}`;
@@ -128,13 +140,17 @@ export function organizationJsonLd() {
  */
 export function serviceJsonLd(page: Page) {
   if (!page.showInNav || !isIndexable(page)) return null;
+  return prestationJsonLd(page.title, page.seo.description, pathOf(page));
+}
 
+/** Prestation, dans les données structurées ; `chemin` part de la racine du site. */
+export function prestationJsonLd(name: string, description: string, chemin: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: page.title,
-    description: page.seo.description,
-    url: `${siteUrl}${pathOf(page)}`,
+    name,
+    description,
+    url: `${siteUrl}${chemin}`,
     provider: { '@id': `${siteUrl}/#organization` },
     areaServed: site.serviceArea.map((area) => ({
       '@type': 'AdministrativeArea',

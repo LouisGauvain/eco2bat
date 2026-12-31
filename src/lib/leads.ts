@@ -42,7 +42,9 @@ export const PRESTATIONS = [
  */
 export function prestationForPath(pathname: string | null | undefined): string {
   if (!pathname) return '';
-  const route = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  // la nouvelle version reprend les mêmes adresses, sous `/nouveau`
+  const chemin = pathname.replace(/^\/nouveau/, '');
+  const route = chemin.endsWith('/') ? chemin : `${chemin}/`;
   return PRESTATIONS.find((item) => 'path' in item && item.path === route)?.value ?? '';
 }
 

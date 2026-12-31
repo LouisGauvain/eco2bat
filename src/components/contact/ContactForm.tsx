@@ -8,6 +8,7 @@ import { hasCookieConsent } from '@/components/layout/CookieBanner';
 import { useCompany } from '@/lib/use-content';
 import { createLead } from '@/lib/public-store';
 import { DEADLINES, leadSchema, PRESTATIONS, prestationForPath, PROPERTY_TYPES } from '@/lib/leads';
+import { usePolitique } from '@/lib/use-politique';
 
 /**
  * Formulaire qualifiant, habillé d'après la maquette « Contact ».
@@ -24,6 +25,7 @@ const MIN_FILL_MS = 3000;
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
 export function ContactForm() {
+  const politique = usePolitique();
   const site = useCompany();
   // Le formulaire s'ouvre par-dessus la page courante : depuis une page de
   // mission, le besoin est déjà connu et le champ arrive rempli.
@@ -226,7 +228,7 @@ export function ContactForm() {
           <span>
             J’accepte que mes informations soient utilisées pour répondre à ma demande. Elles ne sont ni
             cédées ni utilisées à d’autres fins.{' '}
-            <Link href="/politique-de-confidentialite/" className="underline decoration-leaf-400 underline-offset-4">
+            <Link href={politique} className="underline decoration-leaf-400 underline-offset-4">
               Politique de confidentialité
             </Link>
             .
